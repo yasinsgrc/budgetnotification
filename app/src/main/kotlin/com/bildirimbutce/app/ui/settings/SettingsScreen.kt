@@ -1,6 +1,7 @@
 package com.bildirimbutce.app.ui.settings
 
 import androidx.compose.foundation.background
+import com.bildirimbutce.app.widget.BudgetWidgets
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
@@ -90,6 +91,7 @@ fun SettingsScreen(
     val prefs = remember { Prefs(context) }
     var limitMinor by remember { mutableLongStateOf(prefs.monthlyLimitMinor) }
     var editingLimit by remember { mutableStateOf(false) }
+    var hideAmounts by remember { mutableStateOf(prefs.hideWidgetAmounts) }
 
     Column(
         Modifier
@@ -124,6 +126,18 @@ fun SettingsScreen(
                 sub = "yaklaşınca ana ekran uyarır",
                 value = if (limitMinor > 0) "${Money.format(limitMinor)} $LIRA" else "YOK",
                 onClick = { editingLimit = true }
+            )
+            SettingsRow(
+                icon = "🙈",
+                label = "Widget'ta tutarları gizle",
+                sub = "rakam yerine nokta görünür",
+                value = if (hideAmounts) "AÇIK" else "KAPALI",
+                valueColor = if (hideAmounts) AppTheme.colors.refund else Color.Unspecified,
+                onClick = {
+                    hideAmounts = !hideAmounts
+                    prefs.hideWidgetAmounts = hideAmounts
+                    BudgetWidgets.refreshAll(context.applicationContext)
+                }
             )
         }
 
@@ -162,6 +176,7 @@ fun SettingsScreen(
             onSave = { minor ->
                 prefs.monthlyLimitMinor = minor
                 limitMinor = minor
+                BudgetWidgets.refreshAll(context.applicationContext)
                 editingLimit = false
             }
         )

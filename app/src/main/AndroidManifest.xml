@@ -67,5 +67,28 @@
                 android:resource="@xml/widget_budget_wide_info" />
         </receiver>
 
+        <!-- 3x2 butce durumu widget'i: toplam + limit cubugu. -->
+        <receiver
+            android:name=".widget.MediumBudgetWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_budget_medium_info" />
+        </receiver>
+
+        <!-- Gun/ay donumunde ve saat ya da saat dilimi degisince widget'lari
+             yeniler; gece yarisi alarmini BudgetWidgets kurar. -->
+        <receiver
+            android:name=".widget.WidgetRefreshReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
     </application>
 </manifest>

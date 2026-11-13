@@ -59,17 +59,17 @@ internal data class WideWidgetSnapshot(
  * dustu, ya da fark yuzde yarimin altinda) rozet cizilmiyor. Kural iki yerde
  * olsaydi widget ile ana ekran farkli aylarda farkli seyler soylerdi.
  */
-internal fun HomeUiState.wideSnapshot(cursor: MonthCursor): WideWidgetSnapshot =
+internal fun HomeUiState.wideSnapshot(cursor: MonthCursor, hideAmounts: Boolean = false): WideWidgetSnapshot =
     WideWidgetSnapshot(
         kicker = "${cursor.upperLabel} ${cursor.year}",
-        amount = "${Money.format(totalMinor)} $LIRA",
+        amount = BudgetWidgets.amountText(totalMinor, hideAmounts),
         change = change?.let { "${if (it.increased) "↑" else "↓"} %${it.percent}" },
         changeIncreased = change?.increased ?: false,
         rows = byCategory.take(WIDE_WIDGET_ROW_COUNT).map { (category, amountMinor) ->
             WidgetCategoryRow(
                 category = category,
                 label = category.label,
-                amount = Money.format(amountMinor)
+                amount = if (hideAmounts) BudgetWidgets.HIDDEN_AMOUNT else Money.format(amountMinor)
             )
         }
     )

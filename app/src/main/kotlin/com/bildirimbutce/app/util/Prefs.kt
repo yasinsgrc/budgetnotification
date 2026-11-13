@@ -46,6 +46,11 @@ class Prefs(context: Context) {
         get() = sp.getLong(KEY_MONTHLY_LIMIT, 0L)
         set(v) = sp.edit().putLong(KEY_MONTHLY_LIMIT, v.coerceAtLeast(0L)).apply()
 
+    /** Widget'larda rakam yerine nokta goster (ana ekran herkesin gozu onunde). */
+    var hideWidgetAmounts: Boolean
+        get() = sp.getBoolean(KEY_HIDE_WIDGET_AMOUNTS, false)
+        set(v) = sp.edit().putBoolean(KEY_HIDE_WIDGET_AMOUNTS, v).apply()
+
     var isPro: Boolean
         get() = sp.getBoolean(KEY_PRO, false)
         set(v) = sp.edit().putBoolean(KEY_PRO, v).apply()
@@ -55,6 +60,7 @@ class Prefs(context: Context) {
         const val KEY_SOURCES = "enabled_sources"
         const val KEY_PATTERN_VERSION = "pattern_version"
         const val KEY_PRO = "pro_entitlement"
+        const val KEY_HIDE_WIDGET_AMOUNTS = "hide_widget_amounts"
         const val KEY_MONTHLY_LIMIT = "monthly_limit_minor"
     }
 }

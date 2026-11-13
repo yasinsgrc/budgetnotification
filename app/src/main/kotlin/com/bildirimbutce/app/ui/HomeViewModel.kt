@@ -1,6 +1,7 @@
 package com.bildirimbutce.app.ui
 
 import android.app.Application
+import com.bildirimbutce.app.widget.BudgetWidgets
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.bildirimbutce.app.data.ExpenseRepository
@@ -235,17 +236,21 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshPro() {
         proAccess.refresh()
         _limitMinor.value = prefs.monthlyLimitMinor
+        BudgetWidgets.refreshAll(getApplication())
     }
 
     fun setCategory(expense: ExpenseEntity, category: Category) = viewModelScope.launch {
         repository.correctCategory(expense, category)
+        BudgetWidgets.refreshAll(getApplication())
     }
 
     fun setMerchant(expense: ExpenseEntity, merchant: String) = viewModelScope.launch {
         repository.update(expense.copy(merchant = merchant.trim().ifBlank { null }, userEdited = true))
+        BudgetWidgets.refreshAll(getApplication())
     }
 
     fun delete(expense: ExpenseEntity) = viewModelScope.launch {
         repository.delete(expense)
+        BudgetWidgets.refreshAll(getApplication())
     }
 }

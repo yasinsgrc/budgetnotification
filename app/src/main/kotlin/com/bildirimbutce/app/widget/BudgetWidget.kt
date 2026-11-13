@@ -48,7 +48,7 @@ class BudgetWidget : AppWidgetProvider() {
                     setTextViewText(R.id.widget_kicker, "${cursor.upperLabel} HARCAMASI")
                     setTextViewText(
                         R.id.widget_amount,
-                        liraSpanned("${Money.format(state.totalMinor)} $LIRA")
+                        liraSpanned(BudgetWidgets.amountText(state.totalMinor, BudgetWidgets.amountsHidden(context)))
                     )
                     if (state.byCategory.isNotEmpty()) {
                         setImageViewBitmap(

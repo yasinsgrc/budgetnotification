@@ -53,7 +53,7 @@ class WideBudgetWidget : AppWidgetProvider() {
             }
             BudgetWidgets.scope.launch {
                 val (cursor, state) = BudgetWidgets.currentMonth(context)
-                val views = dataViews(context, state.wideSnapshot(cursor))
+                val views = dataViews(context, state.wideSnapshot(cursor, BudgetWidgets.amountsHidden(context)))
                 ids.forEach { manager.updateAppWidget(it, views) }
             }
         }

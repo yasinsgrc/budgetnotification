@@ -10,4 +10,5 @@
     <string name="widget_wide_locked_kicker">BİLDİRİM BÜTÇE PRO</string>
     <string name="widget_wide_locked_title">Kategori kırılımı Pro\'da</string>
     <string name="widget_wide_locked_body">Dokun, neyin açıldığını anlatan ekrana gidelim.</string>
+    <string name="widget_medium_description">Aylık limitine göre bütçe durumun</string>
 </resources>

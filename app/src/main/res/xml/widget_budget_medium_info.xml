@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3x2 butce durumu. minWidth/minHeight eski baslaticilar icin; Android 12+
+     targetCell* degerlerini kullanir. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="180dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="3"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_budget_medium"
+    android:previewLayout="@layout/widget_budget_medium"
+    android:description="@string/widget_medium_description"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />

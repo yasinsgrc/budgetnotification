@@ -1,6 +1,13 @@
 package com.bildirimbutce.app.widget
 
 import android.app.PendingIntent
+import android.app.AlarmManager
+import android.content.BroadcastReceiver
+import com.bildirimbutce.app.ui.theme.LIRA
+import com.bildirimbutce.app.util.Prefs
+import com.bildirimbutce.parser.Money
+import com.bildirimbutce.parser.TrTime
+import java.util.Calendar
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -40,6 +47,8 @@ object BudgetWidgets {
         val manager = AppWidgetManager.getInstance(context)
         BudgetWidget.renderAll(context, manager)
         WideBudgetWidget.renderAll(context, manager)
+        MediumBudgetWidget.renderAll(context, manager)
+        WidgetRefreshReceiver.scheduleNextMidnight(context)
     }
 
     /** Bir provider'in ana ekranda duran ornekleri; hicbiri yoksa bos dizi. */
@@ -86,5 +95,51 @@ object BudgetWidgets {
     }
 
     /** Kategori rengi; uygulamayla ayni kaynak ([Category.colorArgb]). */
+    /** "Tutarlari gizle" acik mi; her cizimde yeniden okunur. */
+    internal fun amountsHidden(context: Context): Boolean = Prefs(context).hideWidgetAmounts
+
+    /** Widget'taki ana tutar; gizliyken rakam yerine nokta. */
+    internal fun amountText(minor: Long, hidden: Boolean): String =
+        if (hidden) "$HIDDEN_AMOUNT $LIRA" else "${Money.format(minor)} $LIRA"
+
+    internal const val HIDDEN_AMOUNT = "••••"
+
     internal fun categoryColor(category: Category): Int = category.colorArgb.toInt()
+}
+
+/**
+ * Widget'lari takvim degisince yeniler.
+ *
+ * Widget "bu ayki toplam"i gosterir; gece yarisi gecince (ozellikle ay
+ * donumunde) yeniden cizilmezse eski ayin rakami kalir. Sistem `DATE_CHANGED`
+ * yayinini manifest alicilarina teslim etmedigi icin Turkiye saatiyle bir
+ * sonraki gece yarisina alarm kurulur; her yenilemede alarm yeniden kurulur.
+ */
+class WidgetRefreshReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent?) {
+        BudgetWidgets.refreshAll(context.applicationContext)
+    }
+
+    companion object {
+        fun scheduleNextMidnight(context: Context) {
+            val alarms = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+            val pending = PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(context, WidgetRefreshReceiver::class.java),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            alarms.set(AlarmManager.RTC, nextMidnight(System.currentTimeMillis()), pending)
+        }
+
+        /** [now]'dan sonraki ilk Turkiye gece yarisi (birkac saniye payla). */
+        internal fun nextMidnight(now: Long): Long = TrTime.calendar().apply {
+            timeInMillis = now
+            add(Calendar.DAY_OF_MONTH, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 5)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+    }
 }

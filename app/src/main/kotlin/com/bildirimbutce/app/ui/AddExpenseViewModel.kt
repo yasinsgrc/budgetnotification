@@ -1,6 +1,7 @@
 package com.bildirimbutce.app.ui
 
 import android.app.Application
+import com.bildirimbutce.app.widget.BudgetWidgets
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.bildirimbutce.app.data.ExpenseRepository
@@ -102,6 +103,7 @@ class AddExpenseViewModel(app: Application) : AndroidViewModel(app) {
                 category = draft.category,
                 occurredAt = System.currentTimeMillis()
             )
+            BudgetWidgets.refreshAll(getApplication())
             onSaved()
         }
     }

@@ -10,4 +10,5 @@
     <color name="widget_positive">#FF2AE3AE</color>  <!-- refund (koyu tema) -->
     <color name="widget_warning">#FFFFB020</color>   <!-- warning (koyu tema) -->
     <color name="widget_pro">#FFD9A84E</color>       <!-- proAccent (iki temada da ayni) -->
+    <color name="widget_danger">#FF6B5A</color>
 </resources>

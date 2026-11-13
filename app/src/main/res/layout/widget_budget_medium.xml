@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3x2 butce durumu widget'i. Renkler values/colors.xml + values-night ile
+     iki temada da gecerli; tutar ve cubuk calisma aninda yazilir. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_medium_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="18dp"
+    android:paddingVertical="16dp"
+    android:background="@drawable/widget_bg">
+
+    <TextView
+        android:id="@+id/widget_medium_kicker"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/jetbrains_mono_medium"
+        android:textSize="9sp"
+        android:letterSpacing="0.18"
+        android:maxLines="1"
+        android:textColor="@color/widget_ink_muted"
+        android:text="@string/widget_medium_description" />
+
+    <TextView
+        android:id="@+id/widget_medium_amount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/schibsted_grotesk_bold"
+        android:textSize="28sp"
+        android:letterSpacing="-0.05"
+        android:maxLines="1"
+        android:textColor="@color/widget_ink"
+        android:text="0,00" />
+
+    <ImageView
+        android:id="@+id/widget_medium_bar"
+        android:layout_width="match_parent"
+        android:layout_height="7dp"
+        android:layout_marginTop="12dp"
+        android:scaleType="fitXY"
+        android:contentDescription="@null" />
+
+    <TextView
+        android:id="@+id/widget_medium_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/jetbrains_mono_medium"
+        android:textSize="10sp"
+        android:maxLines="2"
+        android:textColor="@color/widget_ink_muted" />
+</LinearLayout>
