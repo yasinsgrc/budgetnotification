@@ -1,9 +1,9 @@
 package com.bildirimbutce.app.ui.onboarding
 
 import androidx.activity.compose.BackHandler
+import com.bildirimbutce.app.ui.motion.pressClick
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -321,7 +321,7 @@ private fun PermissionPage(onOpenSettings: () -> Unit, onSkip: () -> Unit) {
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(AppRadius.md))
-                    .clickable(onClick = onSkip)
+                    .pressClick(onClick = onSkip)
                     .padding(vertical = AppSpace.s3),
                 contentAlignment = Alignment.Center
             ) {
@@ -554,7 +554,7 @@ private fun LightButton(text: String, onClick: () -> Unit) {
         Modifier
             .clip(RoundedCornerShape(AppRadius.md))
             .background(MaterialTheme.colorScheme.onBackground)
-            .clickable(onClick = onClick)
+            .pressClick(onClick = onClick)
             .padding(horizontal = AppSpace.s5, vertical = AppSpace.s4),
         contentAlignment = Alignment.Center
     ) {
@@ -570,7 +570,7 @@ private fun BrandButton(text: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(AppRadius.md))
             .background(AppTheme.colors.brandBright)
-            .clickable(onClick = onClick)
+            .pressClick(onClick = onClick)
             .padding(vertical = AppSpace.s4),
         contentAlignment = Alignment.Center
     ) {

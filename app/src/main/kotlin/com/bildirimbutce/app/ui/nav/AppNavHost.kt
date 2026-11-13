@@ -1,6 +1,14 @@
 package com.bildirimbutce.app.ui.nav
 
 import androidx.compose.runtime.Composable
+import com.bildirimbutce.app.ui.motion.holdEnter
+import com.bildirimbutce.app.ui.motion.holdExit
+import com.bildirimbutce.app.ui.motion.popEnter
+import com.bildirimbutce.app.ui.motion.popExit
+import com.bildirimbutce.app.ui.motion.pushEnter
+import com.bildirimbutce.app.ui.motion.pushExit
+import com.bildirimbutce.app.ui.motion.sheetEnter
+import com.bildirimbutce.app.ui.motion.sheetExit
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -72,6 +80,9 @@ object Route {
  * Yanlis tarafa dusmesi ya kullaniciyi her acilista ayni uc sayfaya
  * hapsederdi ya da izni hic anlatmadan bos bir ekranda birakirdi.
  */
+/** Asagidan yukselen, gecici gorev ekranlari. */
+private val SHEET_ROUTES = setOf(Route.PAYWALL, Route.ADD_EXPENSE)
+
 fun startDestination(onboardingDone: Boolean): String =
     if (onboardingDone) Route.HOME else Route.ONBOARDING
 
@@ -132,7 +143,11 @@ fun AppNavHost(
     NavHost(
         navController = navController,
         startDestination = start,
-        modifier = modifier
+        modifier = modifier,
+        enterTransition = pushEnter,
+        exitTransition = pushExit,
+        popEnterTransition = popEnter,
+        popExitTransition = popExit
     ) {
         composable(Route.ONBOARDING) {
             OnboardingScreen(
@@ -148,7 +163,12 @@ fun AppNavHost(
                 }
             )
         }
-        composable(Route.HOME) {
+        composable(
+            Route.HOME,
+            // Ustune bir gorev (elle ekle, Pro) acilirken ana ekran kaymaz, yerinde solar.
+            exitTransition = { if (targetState.destination.route in SHEET_ROUTES) holdExit() else pushExit() },
+            popEnterTransition = { if (initialState.destination.route in SHEET_ROUTES) holdEnter() else popEnter() }
+        ) {
             HomeScreen(
                 onAddExpense = { navController.navigate(Route.ADD_EXPENSE) },
                 onReport = { navController.navigate(Route.report(it)) },
@@ -156,13 +176,13 @@ fun AppNavHost(
                 onPro = { navController.navigate(Route.PAYWALL) }
             )
         }
-        composable(Route.PAYWALL) {
+        composable(Route.PAYWALL, enterTransition = sheetEnter, popExitTransition = sheetExit) {
             // Yetki satin alma ekraninda degisebilir; ana ekran donuste onu
             // `ON_RESUME`'da yeniden okuyor (`HomeScreen`). Sonucu geri yiginda
             // tasimak gerekmedi - kaynak zaten diskteki bayrak.
             PaywallScreen(onClose = { navController.popBackStack() })
         }
-        composable(Route.ADD_EXPENSE) {
+        composable(Route.ADD_EXPENSE, enterTransition = sheetEnter, popExitTransition = sheetExit) {
             // Kaydettikten sonra da vazgectikten sonra da ayni sey olur: geri
             // don. Ana ekran listeyi Room'dan akisla okudugu icin yeni kayit
             // kendiliginden gorunur, elle yenileme gerekmiyor.

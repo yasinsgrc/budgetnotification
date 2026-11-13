@@ -1,8 +1,10 @@
 package com.bildirimbutce.app.ui.report
 
 import androidx.compose.foundation.background
+import com.bildirimbutce.app.ui.components.FitText
+import com.bildirimbutce.app.ui.motion.drawIn
+import com.bildirimbutce.app.ui.motion.pressClick
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -112,7 +114,7 @@ private fun ReportTopBar(monthLabel: String, onBack: () -> Unit) {
                 .size(AppSpace.s6)
                 .clip(RoundedCornerShape(AppRadius.sm))
                 .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(AppRadius.sm))
-                .clickable(onClick = onBack),
+                .pressClick(onClick = onBack),
             contentAlignment = Alignment.Center
         ) {
             Text("‹", style = AppText.bodyLarge, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.66f))
@@ -135,6 +137,7 @@ private fun ReportTopBar(monthLabel: String, onBack: () -> Unit) {
 @Composable
 private fun MonthChart(months: List<MonthBar>) {
     val max = months.maxOfOrNull { it.totalMinor }?.coerceAtLeast(1L) ?: 1L
+    val grow = drawIn()
 
     Column(Modifier.padding(horizontal = AppSpace.s6, vertical = AppSpace.s3)) {
         Text("SON $REPORT_MONTH_COUNT AY", style = AppText.kicker, color = AppTheme.colors.onBackgroundMuted)
@@ -159,7 +162,7 @@ private fun MonthChart(months: List<MonthBar>) {
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .height(barHeight(bar.totalMinor, max, MONTH_BAR_MAX))
+                            .height(barHeight(bar.totalMinor, max, MONTH_BAR_MAX) * grow)
                             .clip(RoundedCornerShape(AppRadius.xs))
                             .background(
                                 if (bar.isSelected) AppTheme.colors.brandBright
@@ -224,7 +227,7 @@ private fun RowScope.StatTile(
     ) {
         Text(kicker, style = AppText.metaMono, color = AppTheme.colors.onBackgroundMuted)
         Spacer(Modifier.height(AppSpace.s2))
-        Text(
+        FitText(
             value,
             style = AppText.amountRow,
             color = if (valueColor == Color.Unspecified) MaterialTheme.colorScheme.onBackground else valueColor
@@ -245,6 +248,7 @@ private fun RowScope.StatTile(
 @Composable
 private fun WeekdayRhythm(days: List<WeekdayBar>, peak: WeekdayPeak?) {
     val max = days.maxOfOrNull { it.totalMinor }?.coerceAtLeast(1L) ?: 1L
+    val grow = drawIn(delayMillis = 120)
 
     Column(Modifier.padding(horizontal = AppSpace.s6, vertical = AppSpace.s3)) {
         Text("HAFTANIN RİTMİ", style = AppText.kicker, color = AppTheme.colors.onBackgroundMuted)
@@ -262,7 +266,7 @@ private fun WeekdayRhythm(days: List<WeekdayBar>, peak: WeekdayPeak?) {
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .height(barHeight(day.totalMinor, max, WEEKDAY_BAR_MAX))
+                            .height(barHeight(day.totalMinor, max, WEEKDAY_BAR_MAX) * grow)
                             .clip(RoundedCornerShape(AppRadius.xs))
                             .background(
                                 if (day.isPeak) AppTheme.colors.warningBright

@@ -1,8 +1,8 @@
 package com.bildirimbutce.app.ui.pro
 
 import androidx.compose.foundation.background
+import com.bildirimbutce.app.ui.motion.pressClick
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -175,7 +175,7 @@ private fun CloseBar(onClose: () -> Unit) {
                 .size(AppSpace.s6)
                 .clip(RoundedCornerShape(AppRadius.sm))
                 .background(AppTheme.colors.surfaceMuted)
-                .clickable(onClick = onClose)
+                .pressClick(onClick = onClose)
                 .semantics { contentDescription = "Kapat" },
             contentAlignment = Alignment.Center
         ) {
@@ -247,7 +247,7 @@ private fun PurchaseBlock(onPurchase: () -> Unit, onRestore: () -> Unit) {
                 .clip(RoundedCornerShape(AppRadius.md))
                 .background(AppTheme.colors.proAccent.copy(alpha = 0.14f))
                 .border(1.dp, AppTheme.colors.proAccent.copy(alpha = 0.32f), RoundedCornerShape(AppRadius.md))
-                .clickable(onClick = onPurchase)
+                .pressClick(onClick = onPurchase)
                 .padding(horizontal = AppSpace.s4, vertical = AppSpace.s4),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -267,7 +267,7 @@ private fun PurchaseBlock(onPurchase: () -> Unit, onRestore: () -> Unit) {
                 "Satın almayı geri yükle",
                 style = AppText.labelChip,
                 color = AppTheme.colors.onBackgroundMuted,
-                modifier = Modifier.clickable(onClick = onRestore)
+                modifier = Modifier.pressClick(onClick = onRestore)
             )
         }
     }
@@ -325,6 +325,6 @@ private fun DebugEntitlementToggle(isPro: Boolean, onToggle: () -> Unit) {
         color = AppTheme.colors.brandBright,
         modifier = Modifier
             .padding(horizontal = AppSpace.s6)
-            .clickable(onClick = onToggle)
+            .pressClick(onClick = onToggle)
     )
 }

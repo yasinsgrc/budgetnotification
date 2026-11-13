@@ -2,7 +2,13 @@
 
 package com.bildirimbutce.app.ui
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.AnnotatedString
+import com.bildirimbutce.app.ui.theme.LIRA
+import com.bildirimbutce.app.ui.theme.withLiraFallback
+import com.bildirimbutce.app.ui.motion.pressClick
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +47,7 @@ import com.bildirimbutce.app.ui.theme.AppText
 import com.bildirimbutce.app.ui.theme.AppTheme
 import com.bildirimbutce.parser.Category
 import com.bildirimbutce.parser.Money
+import com.bildirimbutce.parser.TrTime
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -77,7 +84,7 @@ fun EditExpenseSheet(
                         .size(AppSpace.s6)
                         .clip(RoundedCornerShape(AppRadius.sm))
                         .background(AppTheme.colors.surfaceMuted)
-                        .clickable(onClick = onDismiss),
+                        .pressClick(onClick = onDismiss),
                     contentAlignment = Alignment.Center
                 ) {
                     Text("✕", style = AppText.metaMono, color = AppTheme.colors.onBackgroundMuted)
@@ -88,7 +95,7 @@ fun EditExpenseSheet(
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(AppSpace.s1)) {
                 Text(Money.format(expense.amountMinor), style = AppText.displaySheet, color = MaterialTheme.colorScheme.onBackground)
                 Text(
-                    expense.currency,
+                    if (expense.currency == "TL") withLiraFallback(LIRA) else AnnotatedString(expense.currency),
                     style = AppText.currencyMark,
                     color = AppTheme.colors.onBackgroundMuted,
                     modifier = Modifier.padding(top = AppSpace.s1)
@@ -202,7 +209,8 @@ fun EditExpenseSheet(
                         .size(AppSpace.s8 + AppSpace.s1)
                         .clip(RoundedCornerShape(AppRadius.md))
                         .border(1.dp, AppTheme.colors.danger.copy(alpha = 0.38f), RoundedCornerShape(AppRadius.md))
-                        .clickable(onClick = onDelete),
+                        .pressClick(haptic = true, onClick = onDelete)
+                        .semantics { contentDescription = "Kaydı sil" },
                     contentAlignment = Alignment.Center
                 ) {
                     Text("🗑", style = AppText.bodyLarge, color = AppTheme.colors.danger)
@@ -215,4 +223,4 @@ fun EditExpenseSheet(
 private fun ExpenseEntity.kindLabel(): String =
     if (kind == "REFUND") "İADE" else "HARCAMA"
 
-private val dateTimeFormat = SimpleDateFormat("d MMM HH:mm", Locale("tr", "TR"))
+private val dateTimeFormat = SimpleDateFormat("d MMM HH:mm", Locale("tr", "TR")).apply { timeZone = TrTime.ZONE }

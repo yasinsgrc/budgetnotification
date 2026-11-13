@@ -177,7 +177,12 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
      * Yetki bayrak olarak degil arayuz olarak okunuyor: satin alma yolu
      * baglandiginda degisecek olan `StoredProAccess`, burasi degil.
      */
-    private val proAccess = StoredProAccess(Prefs(app))
+    private val prefs = Prefs(app)
+    private val proAccess = StoredProAccess(prefs)
+
+    /** Aylik limit (kurus, 0 = yok). Ayarlardan donuste [refreshPro] ile tazelenir. */
+    private val _limitMinor = MutableStateFlow(prefs.monthlyLimitMinor)
+    val limitMinor: StateFlow<Long> = _limitMinor.asStateFlow()
 
     val isPro: StateFlow<Boolean> = proAccess.isPro
 
@@ -227,7 +232,10 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
      * donuste sorulmasi gerekiyor - izin durumunun `ON_RESUME`'da yeniden
      * okunmasiyla ayni gerekce.
      */
-    fun refreshPro() = proAccess.refresh()
+    fun refreshPro() {
+        proAccess.refresh()
+        _limitMinor.value = prefs.monthlyLimitMinor
+    }
 
     fun setCategory(expense: ExpenseEntity, category: Category) = viewModelScope.launch {
         repository.correctCategory(expense, category)

@@ -41,6 +41,11 @@ class Prefs(context: Context) {
      * [com.bildirimbutce.app.data.ProAccess] uzerinden geciliyor: Play'den
      * gelen cevabi karsilayacak tek bir yer olmasi gerekiyor.
      */
+    /** Aylik harcama limiti, kurus. 0 = limit yok. */
+    var monthlyLimitMinor: Long
+        get() = sp.getLong(KEY_MONTHLY_LIMIT, 0L)
+        set(v) = sp.edit().putLong(KEY_MONTHLY_LIMIT, v.coerceAtLeast(0L)).apply()
+
     var isPro: Boolean
         get() = sp.getBoolean(KEY_PRO, false)
         set(v) = sp.edit().putBoolean(KEY_PRO, v).apply()
@@ -50,5 +55,6 @@ class Prefs(context: Context) {
         const val KEY_SOURCES = "enabled_sources"
         const val KEY_PATTERN_VERSION = "pattern_version"
         const val KEY_PRO = "pro_entitlement"
+        const val KEY_MONTHLY_LIMIT = "monthly_limit_minor"
     }
 }

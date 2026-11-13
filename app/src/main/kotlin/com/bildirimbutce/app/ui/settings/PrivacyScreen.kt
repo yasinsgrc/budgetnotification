@@ -1,11 +1,11 @@
 package com.bildirimbutce.app.ui.settings
 
 import android.content.Context
+import com.bildirimbutce.app.ui.motion.pressClick
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -203,7 +203,7 @@ private fun EraseButton(enabled: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(AppRadius.md))
             .border(1.dp, color.copy(alpha = 0.34f), RoundedCornerShape(AppRadius.md))
-            .clickable(enabled = enabled, onClick = onClick)
+            .pressClick(enabled = enabled, onClick = onClick)
             .padding(vertical = AppSpace.s3),
         contentAlignment = Alignment.Center
     ) {

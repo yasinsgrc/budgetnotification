@@ -1,8 +1,8 @@
 package com.bildirimbutce.app.ui
 
 import androidx.compose.foundation.background
+import com.bildirimbutce.app.ui.motion.pressClick
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +42,7 @@ import com.bildirimbutce.app.ui.theme.AppTheme
 import com.bildirimbutce.app.ui.theme.LIRA
 import com.bildirimbutce.app.ui.theme.withLiraFallback
 import com.bildirimbutce.parser.Category
+import com.bildirimbutce.parser.TrTime
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -86,7 +87,7 @@ fun AddExpenseScreen(
                     .size(AppSpace.s6)
                     .clip(RoundedCornerShape(AppRadius.sm))
                     .background(AppTheme.colors.surfaceMuted)
-                    .clickable(onClick = onDone),
+                    .pressClick(onClick = onDone),
                 contentAlignment = Alignment.Center
             ) {
                 Text("✕", style = AppText.metaMono, color = AppTheme.colors.onBackgroundMuted)
@@ -196,7 +197,7 @@ private fun CategoryChip(category: Category, selected: Boolean, onClick: () -> U
                 if (selected) AppTheme.colors.categoryTintBorder(category) else MaterialTheme.colorScheme.outline,
                 RoundedCornerShape(AppRadius.md)
             )
-            .clickable(onClick = onClick)
+            .pressClick(onClick = onClick)
             .padding(horizontal = AppSpace.s3, vertical = AppSpace.s2),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppSpace.s2)
@@ -221,7 +222,7 @@ private fun SaveButton(enabled: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(AppRadius.md))
             .background(if (enabled) AppTheme.colors.brandBright else AppTheme.colors.surfaceMuted)
-            .clickable(enabled = enabled, onClick = onClick)
+            .pressClick(enabled = enabled, onClick = onClick)
             .padding(vertical = AppSpace.s3),
         contentAlignment = Alignment.Center
     ) {
@@ -233,4 +234,4 @@ private fun SaveButton(enabled: Boolean, onClick: () -> Unit) {
     }
 }
 
-private val dateTimeFormat = SimpleDateFormat("d MMM HH:mm", Locale("tr", "TR"))
+private val dateTimeFormat = SimpleDateFormat("d MMM HH:mm", Locale("tr", "TR")).apply { timeZone = TrTime.ZONE }

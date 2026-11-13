@@ -3,9 +3,35 @@
 package com.bildirimbutce.app.ui
 
 import android.widget.Toast
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalView
+import com.bildirimbutce.app.ui.components.AddedPill
+import com.bildirimbutce.app.ui.components.BudgetBar
+import com.bildirimbutce.app.ui.components.EmptyBlock
+import com.bildirimbutce.app.ui.components.EmptyIllustration
+import com.bildirimbutce.app.ui.components.FitText
+import com.bildirimbutce.app.ui.motion.Motion
+import com.bildirimbutce.app.ui.motion.countingMinor
+import com.bildirimbutce.app.ui.motion.drawIn
+import kotlinx.coroutines.delay
+import com.bildirimbutce.app.ui.motion.pressClick
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,10 +91,12 @@ import com.bildirimbutce.parser.TxKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.bildirimbutce.parser.TrTime
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     onAddExpense: () -> Unit,
@@ -81,6 +109,21 @@ fun HomeScreen(
     val cursor by viewModel.cursor.collectAsStateWithLifecycle()
     val isPro by viewModel.isPro.collectAsStateWithLifecycle()
     val atHistoryLimit by viewModel.atHistoryLimit.collectAsStateWithLifecycle()
+    val limitMinor by viewModel.limitMinor.collectAsStateWithLifecycle()
+
+    // Canli yakalanan harcamalar: satir yukaridan akarak gelir, ustte kisa bir
+    // onay belirir. Ilk yukleme ve ay degisimi "yeni" sayilmaz.
+    val tracker = remember(cursor) { NewItemTracker() }
+    val freshIds = tracker.update(state.expenses.map { it.id })
+    var showAdded by remember { mutableStateOf(false) }
+    val view = LocalView.current
+    LaunchedEffect(tracker.generation) {
+        if (tracker.generation == 0) return@LaunchedEffect
+        view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+        showAdded = true
+        delay(ADDED_PILL_MILLIS)
+        showAdded = false
+    }
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -175,8 +218,10 @@ fun HomeScreen(
                         }
                         item { SectionHeader("ELLE GİRİLENLER · ${manualEntries.size}") }
                         items(manualEntries, key = { it.id }) { expense ->
-                            ExpenseRow(expense) { editing = expense }
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            Column(Modifier.animateItemPlacement(spring(stiffness = Spring.StiffnessMediumLow))) {
+                                ExpenseRow(expense) { editing = expense }
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            }
                         }
                     }
                 }
@@ -194,7 +239,8 @@ fun HomeScreen(
                         TotalHeader(
                             totalMinor = state.totalMinor,
                             subtitle = "bu ay harcadın",
-                            change = state.change
+                            change = state.change,
+                            limitMinor = limitMinor
                         )
                     }
                     if (state.byCategory.isNotEmpty()) {
@@ -207,8 +253,10 @@ fun HomeScreen(
                         )
                     }
                     items(state.expenses, key = { it.id }) { expense ->
-                        ExpenseRow(expense) { editing = expense }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        Column(Modifier.animateItemPlacement(spring(stiffness = Spring.StiffnessMediumLow))) {
+                            ExpenseRow(expense, isNew = expense.id in freshIds) { editing = expense }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        }
                     }
                 }
             }
@@ -225,6 +273,13 @@ fun HomeScreen(
                     .padding(bottom = AppSpace.s6)
             )
         }
+
+        AddedPill(
+            visible = showAdded,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = AppSpace.s3)
+        )
     }
 
     editing?.let { expense ->
@@ -246,7 +301,7 @@ private fun DebugSeedButton(onSeed: () -> Unit) {
         color = AppTheme.colors.brandBright,
         modifier = Modifier
             .padding(horizontal = AppSpace.s6, vertical = AppSpace.s2)
-            .clickable(onClick = onSeed)
+            .pressClick(onClick = onSeed)
     )
 }
 
@@ -282,7 +337,22 @@ private fun MonthTopBar(
                 },
                 onClick = if (atHistoryLimit) onPro else onPrevious
             )
-            Text(label.uppercase(Locale("tr", "TR")), style = AppText.kicker, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.78f))
+            AnimatedContent(
+                targetState = label,
+                transitionSpec = {
+                    (fadeIn(tween(Motion.MEDIUM)) + slideInVertically(tween(Motion.MEDIUM, easing = Motion.Emphasized)) { it / 2 }) togetherWith
+                        (fadeOut(tween(Motion.FAST)) + slideOutVertically(tween(Motion.FAST)) { -it / 2 })
+                },
+                label = "month"
+            ) { shown ->
+                Text(
+                    shown.uppercase(Locale("tr", "TR")),
+                    style = AppText.kicker,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.78f),
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
             NavChevron(symbol = "›", description = "Sonraki ay", onClick = onNext)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppSpace.s2)) {
@@ -304,7 +374,7 @@ private fun NavChevron(
             .size(AppSpace.s6)
             .clip(RoundedCornerShape(AppRadius.sm))
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(AppRadius.sm))
-            .clickable(onClick = onClick)
+            .pressClick(onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) {
@@ -333,13 +403,13 @@ private fun ProChip(isPro: Boolean, onClick: () -> Unit) {
             .clip(RoundedCornerShape(AppRadius.sm))
             .background(accent.copy(alpha = if (isPro) 0.16f else 0.08f))
             .border(1.dp, accent.copy(alpha = if (isPro) 0.4f else 0.2f), RoundedCornerShape(AppRadius.sm))
-            .clickable(onClick = onClick)
+            .pressClick(onClick = onClick)
             .padding(horizontal = AppSpace.s3, vertical = AppSpace.s2)
             .semantics {
                 contentDescription = if (isPro) "Pro sürüm etkin" else "Pro sürüme geç"
             }
     ) {
-        Text("PRO", style = AppText.kicker, color = accent.copy(alpha = if (isPro) 1f else 0.6f))
+        Text("PRO", style = AppText.kicker, color = accent.copy(alpha = if (isPro) 1f else 0.6f), maxLines = 1, softWrap = false)
     }
 }
 
@@ -351,7 +421,8 @@ private fun SettingsGearButton(onClick: () -> Unit) {
             .size(AppSpace.s6)
             .clip(RoundedCornerShape(AppRadius.sm))
             .background(AppTheme.colors.surfaceMuted)
-            .clickable(onClick = onClick),
+            .pressClick(onClick = onClick)
+            .semantics { contentDescription = "Ayarlar" },
         contentAlignment = Alignment.Center
     ) {
         Text("⚙", style = AppText.bodyLarge, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.66f))
@@ -363,14 +434,23 @@ private fun TotalHeader(
     totalMinor: Long,
     subtitle: String,
     muted: Boolean = false,
-    change: MonthChange? = null
+    change: MonthChange? = null,
+    limitMinor: Long = 0
 ) {
+    val shown = countingMinor(totalMinor)
     Column(Modifier.padding(horizontal = AppSpace.s6, vertical = AppSpace.s4)) {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(AppSpace.s1)) {
-            Text(
-                Money.format(totalMinor),
+        Row(
+            Modifier.semantics(mergeDescendants = true) {
+                contentDescription = "${Money.format(totalMinor)} lira"
+            },
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(AppSpace.s1)
+        ) {
+            FitText(
+                Money.format(shown),
                 style = AppText.displayAmount,
-                color = if (muted) MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f) else MaterialTheme.colorScheme.onBackground
+                color = if (muted) MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f) else MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f, fill = false)
             )
             Text(
                 withLiraFallback(LIRA),
@@ -386,6 +466,10 @@ private fun TotalHeader(
         ) {
             Text(subtitle, style = AppText.body, color = AppTheme.colors.onBackgroundMuted)
             change?.let { MonthChangeBadge(it) }
+        }
+        if (limitMinor > 0) {
+            Spacer(Modifier.height(AppSpace.s4))
+            BudgetBar(spentMinor = totalMinor, limitMinor = limitMinor)
         }
     }
 }
@@ -428,22 +512,29 @@ private fun MonthChangeBadge(change: MonthChange) {
 
 @Composable
 private fun CategoryRibbon(rows: List<Pair<Category, Long>>, totalMinor: Long) {
+    val reveal = drawIn()
     Column(Modifier.padding(horizontal = AppSpace.s6, vertical = AppSpace.s2)) {
         Row(
             Modifier
-                .fillMaxWidth()
+                .fillMaxWidth(reveal.coerceAtLeast(0.001f))
                 .height(AppSpace.s2)
                 .clip(RoundedCornerShape(AppRadius.xs)),
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             rows.forEach { (category, amount) ->
-                val ratio = if (totalMinor > 0) amount.toFloat() / totalMinor else 0f
-                Box(
-                    Modifier
-                        .weight(ratio.coerceAtLeast(0.01f))
-                        .fillMaxSize()
-                        .background(AppTheme.colors.categoryColor(category))
-                )
+                key(category) {
+                    val ratio by animateFloatAsState(
+                        targetValue = if (totalMinor > 0) amount.toFloat() / totalMinor else 0f,
+                        animationSpec = tween(Motion.SLOW, easing = Motion.Emphasized),
+                        label = "share"
+                    )
+                    Box(
+                        Modifier
+                            .weight(ratio.coerceAtLeast(0.01f))
+                            .fillMaxSize()
+                            .background(AppTheme.colors.categoryColor(category))
+                    )
+                }
             }
         }
         Spacer(Modifier.height(AppSpace.s3))
@@ -489,7 +580,7 @@ private fun TransactionsHeader(count: Int, onReport: () -> Unit) {
             "RAPOR →",
             style = AppText.kicker,
             color = AppTheme.colors.brandBright,
-            modifier = Modifier.clickable(onClick = onReport)
+            modifier = Modifier.pressClick(onClick = onReport)
         )
     }
 }
@@ -508,15 +599,27 @@ private fun SectionHeader(text: String) {
 }
 
 @Composable
-private fun ExpenseRow(expense: ExpenseEntity, onClick: () -> Unit) {
+private fun ExpenseRow(expense: ExpenseEntity, isNew: Boolean = false, onClick: () -> Unit) {
     val category = Category.from(expense.category)
     val isRefund = expense.kind == TxKind.REFUND.name
     val isUnknown = expense.merchant == null
 
+    // Yeni yakalanan satir yukaridan yaylanarak iner, zemini bir an parlar.
+    val appear = remember { Animatable(if (isNew) 0f else 1f) }
+    LaunchedEffect(Unit) {
+        if (appear.value < 1f) appear.animateTo(1f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow))
+    }
+    val flash = AppTheme.colors.brandBright
+
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .graphicsLayer {
+                alpha = appear.value.coerceIn(0f, 1f)
+                translationY = (1f - appear.value) * -28.dp.toPx()
+            }
+            .background(flash.copy(alpha = (1f - appear.value).coerceIn(0f, 1f) * 0.18f))
+            .pressClick(scale = Motion.PRESS_SCALE_ROW, onClick = onClick)
             .padding(horizontal = AppSpace.s6, vertical = AppSpace.s3),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -568,7 +671,7 @@ private fun FloatingAddButton(onClick: () -> Unit, modifier: Modifier = Modifier
         modifier
             .clip(RoundedCornerShape(AppRadius.md))
             .background(MaterialTheme.colorScheme.onBackground)
-            .clickable(onClick = onClick)
+            .pressClick(onClick = onClick)
             .padding(horizontal = AppSpace.s4, vertical = AppSpace.s3),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppSpace.s2)
@@ -604,7 +707,7 @@ private fun PermissionWarningCard(onGrant: () -> Unit, onRecheck: () -> Unit) {
                 Modifier
                     .clip(RoundedCornerShape(AppRadius.md))
                     .background(AppTheme.colors.warningBright)
-                    .clickable(onClick = onGrant)
+                    .pressClick(onClick = onGrant)
                     .padding(horizontal = AppSpace.s4, vertical = AppSpace.s3)
             ) {
                 Text("Ayarları aç", style = AppText.labelChip, color = AppTheme.colors.onWarningBright)
@@ -613,7 +716,7 @@ private fun PermissionWarningCard(onGrant: () -> Unit, onRecheck: () -> Unit) {
                 Modifier
                     .clip(RoundedCornerShape(AppRadius.md))
                     .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(AppRadius.md))
-                    .clickable(onClick = onRecheck)
+                    .pressClick(onClick = onRecheck)
                     .padding(horizontal = AppSpace.s4, vertical = AppSpace.s3)
             ) {
                 Text("İzni verdim", style = AppText.labelChip, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.78f))
@@ -691,15 +794,7 @@ private fun EmptyStateCard(onAdd: () -> Unit) {
             .padding(horizontal = AppSpace.s5, vertical = AppSpace.s6),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            Modifier
-                .size(52.dp)
-                .clip(RoundedCornerShape(AppRadius.md))
-                .background(AppTheme.colors.refund.copy(alpha = 0.1f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("📥", style = AppText.headline)
-        }
+        EmptyIllustration()
         Spacer(Modifier.height(AppSpace.s4))
         Text("İlk bildirim bekleniyor", style = AppText.titleCard, color = MaterialTheme.colorScheme.onBackground)
         Spacer(Modifier.height(AppSpace.s2))
@@ -721,7 +816,7 @@ private fun AddManuallyButton(onClick: () -> Unit) {
         Modifier
             .clip(RoundedCornerShape(AppRadius.md))
             .background(MaterialTheme.colorScheme.onBackground)
-            .clickable(onClick = onClick)
+            .pressClick(onClick = onClick)
             .padding(horizontal = AppSpace.s4, vertical = AppSpace.s3)
     ) {
         Text("+ Elle harcama ekle", style = AppText.labelChip, color = MaterialTheme.colorScheme.background)
@@ -730,25 +825,48 @@ private fun AddManuallyButton(onClick: () -> Unit) {
 
 @Composable
 private fun EmptyState(permissionGranted: Boolean) {
-    Column(
-        Modifier
+    EmptyBlock(
+        title = if (permissionGranted) "Henüz harcama yok" else "İzin bekleniyor",
+        message = if (permissionGranted) "Bir banka bildirimi geldiğinde burada görünecek."
+        else "Bildirim erişimi verildiğinde harcamalar kendiliğinden listelenir. O zamana kadar elle ekleyebilirsin.",
+        muted = !permissionGranted,
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = AppSpace.s6, vertical = AppSpace.s8),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            if (permissionGranted) "Henüz harcama yok" else "İzin bekleniyor",
-            style = AppText.titleCard,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        Spacer(Modifier.height(AppSpace.s2))
-        Text(
-            if (permissionGranted) "Bir banka bildirimi geldiğinde burada görünecek."
-            else "Bildirim erişimi verildiğinde harcamalar otomatik listelenir.",
-            style = AppText.body,
-            color = AppTheme.colors.onBackgroundMuted
-        )
+            .padding(horizontal = AppSpace.s6, vertical = AppSpace.s6)
+    )
+}
+
+/**
+ * Listeye sonradan eklenen kayitlari ayirir.
+ *
+ * Acilistaki ilk yukleme de "bos listeden dolu listeye" gecistir; onu yeni
+ * harcama sanmamak icin [settleMillis] icindeki degisiklikler sayilmaz.
+ */
+internal class NewItemTracker(
+    private val settleMillis: Long = 700,
+    private val clock: () -> Long = System::currentTimeMillis
+) {
+    private val createdAt = clock()
+    private var known: Set<Long> = emptySet()
+
+    var fresh: Set<Long> = emptySet()
+        private set
+
+    /** Her yeni yakalamada bir artar; onay rozetini tetikler. */
+    var generation: Int = 0
+        private set
+
+    fun update(ids: List<Long>): Set<Long> {
+        val current = ids.toSet()
+        if (current == known) return fresh
+        val settling = clock() - createdAt < settleMillis
+        fresh = if (settling) emptySet() else current - known
+        if (fresh.isNotEmpty()) generation++
+        known = current
+        return fresh
     }
 }
 
-private val dateFormat = SimpleDateFormat("d MMM HH:mm", Locale("tr", "TR"))
+private const val ADDED_PILL_MILLIS = 1800L
+
+private val dateFormat = SimpleDateFormat("d MMM HH:mm", Locale("tr", "TR")).apply { timeZone = TrTime.ZONE }

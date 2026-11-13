@@ -1,8 +1,18 @@
 package com.bildirimbutce.app.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.text.input.KeyboardType
+import com.bildirimbutce.app.ui.theme.LIRA
+import com.bildirimbutce.app.ui.theme.withLiraFallback
+import com.bildirimbutce.app.util.Prefs
+import com.bildirimbutce.parser.Money
+import com.bildirimbutce.app.ui.motion.pressClick
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,6 +87,10 @@ fun SettingsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val prefs = remember { Prefs(context) }
+    var limitMinor by remember { mutableLongStateOf(prefs.monthlyLimitMinor) }
+    var editingLimit by remember { mutableStateOf(false) }
+
     Column(
         Modifier
             .fillMaxSize()
@@ -100,6 +114,16 @@ fun SettingsScreen(
                 sub = "dinlenen uygulamalar",
                 value = "${sourceRows.count { it.enabled }} / ${sourceRows.size}",
                 onClick = onSources
+            )
+        }
+
+        SettingsGroup("BÜTÇE") {
+            SettingsRow(
+                icon = "🎯",
+                label = "Aylık limit",
+                sub = "yaklaşınca ana ekran uyarır",
+                value = if (limitMinor > 0) "${Money.format(limitMinor)} $LIRA" else "YOK",
+                onClick = { editingLimit = true }
             )
         }
 
@@ -130,6 +154,63 @@ fun SettingsScreen(
         )
         Spacer(Modifier.height(AppSpace.s8))
     }
+
+    if (editingLimit) {
+        LimitDialog(
+            currentMinor = limitMinor,
+            onDismiss = { editingLimit = false },
+            onSave = { minor ->
+                prefs.monthlyLimitMinor = minor
+                limitMinor = minor
+                editingLimit = false
+            }
+        )
+    }
+}
+
+/**
+ * Aylik limit girisi. Tutar [Money.toMinor] ile okunur: banka bildirimleriyle
+ * ayni ayristirici, "12.500" ve "12500,50" ikisi de kabul.
+ */
+@Composable
+private fun LimitDialog(currentMinor: Long, onDismiss: () -> Unit, onSave: (Long) -> Unit) {
+    var text by remember { mutableStateOf(if (currentMinor > 0) Money.format(currentMinor) else "") }
+    val parsed = Money.toMinor(text)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = { Text("Aylık limit", style = AppText.titleCard) },
+        text = {
+            Column {
+                Text(
+                    "Bir ayda aşmak istemediğin toplam. Yüzde 80'ine gelince ana ekrandaki çubuk uyarı rengine döner.",
+                    style = AppText.bodySmall,
+                    color = AppTheme.colors.onBackgroundMuted
+                )
+                Spacer(Modifier.height(AppSpace.s4))
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    singleLine = true,
+                    textStyle = AppText.amountRow,
+                    placeholder = { Text("10.000", style = AppText.amountRow) },
+                    suffix = { Text(withLiraFallback(LIRA), style = AppText.amountRow) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { parsed?.let(onSave) }, enabled = parsed != null) { Text("Kaydet") }
+        },
+        dismissButton = {
+            Row {
+                if (currentMinor > 0) TextButton(onClick = { onSave(0L) }) { Text("Limiti kaldır") }
+                TextButton(onClick = onDismiss) { Text("Vazgeç") }
+            }
+        }
+    )
 }
 
 /** Ayarlar bolumundeki dort ekranin ortak baslik cubugu. */
@@ -147,7 +228,7 @@ internal fun SettingsTopBar(title: String, onBack: () -> Unit) {
                 .size(AppSpace.s6)
                 .clip(RoundedCornerShape(AppRadius.sm))
                 .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(AppRadius.sm))
-                .clickable(onClick = onBack),
+                .pressClick(onClick = onBack),
             contentAlignment = Alignment.Center
         ) {
             Text("‹", style = AppText.bodyLarge, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.66f))
@@ -206,7 +287,7 @@ private fun SettingsRow(
         Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
-            .clickable(onClick = onClick)
+            .pressClick(onClick = onClick)
             .padding(horizontal = AppSpace.s4, vertical = AppSpace.s3),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppSpace.s3)
@@ -226,7 +307,7 @@ private fun SettingsRow(
             Text(sub, style = AppText.bodySmall, color = AppTheme.colors.onBackgroundMuted)
         }
         Text(
-            value,
+            withLiraFallback(value),
             style = AppText.metaMono,
             color = if (valueColor == Color.Unspecified) AppTheme.colors.onBackgroundMuted else valueColor
         )

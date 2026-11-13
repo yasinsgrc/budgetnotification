@@ -1,7 +1,7 @@
 package com.bildirimbutce.app.ui.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.bildirimbutce.app.ui.motion.pressClick
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -130,7 +130,7 @@ private fun RuleRow(rule: MerchantRuleEntity, onForget: () -> Unit) {
             Modifier
                 .size(28.dp)
                 .clip(RoundedCornerShape(AppRadius.sm))
-                .clickable(onClick = onForget),
+                .pressClick(onClick = onForget),
             contentAlignment = Alignment.Center
         ) {
             Text("✕", style = AppText.metaMono, color = AppTheme.colors.onBackgroundMuted)
