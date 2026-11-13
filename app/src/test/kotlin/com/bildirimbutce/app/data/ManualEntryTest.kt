@@ -1,6 +1,7 @@
 package com.bildirimbutce.app.data
 
 import com.bildirimbutce.app.data.db.AppDatabase
+import com.bildirimbutce.parser.TrTime
 import com.bildirimbutce.app.data.db.ExpenseEntity
 import com.bildirimbutce.app.inMemoryDb
 import com.bildirimbutce.parser.Category
@@ -136,7 +137,7 @@ class ManualEntryTest {
         repository.addManual(8_990, "Kantin", Category.YEME_ICME, occurredAt)
         repository.addManual(24_590, "Migros", Category.MARKET, occurredAt)
 
-        val cal = Calendar.getInstance().apply { timeInMillis = occurredAt }
+        val cal = TrTime.calendar().apply { timeInMillis = occurredAt }
         val total = repository.monthTotalMinor(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH))
 
         assertEquals(8_990L + 24_590L, total)

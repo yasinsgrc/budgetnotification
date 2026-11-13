@@ -121,7 +121,7 @@ object Ledger {
 
     /** [year] ve 0-tabanli [month] icin [from, to] zaman araligi. */
     fun monthRange(year: Int, month: Int): Pair<Long, Long> {
-        val cal = Calendar.getInstance().apply { clear(); set(year, month, 1, 0, 0, 0) }
+        val cal = TrTime.calendar().apply { clear(); set(year, month, 1, 0, 0, 0) }
         val from = cal.timeInMillis
         cal.add(Calendar.MONTH, 1)
         return from to (cal.timeInMillis - 1)
@@ -137,7 +137,7 @@ object Ledger {
      */
     fun rangeEndingAt(year: Int, month: Int, monthCount: Int): Pair<Long, Long> {
         require(monthCount >= 1) { "monthCount en az 1 olmali: $monthCount" }
-        val cal = Calendar.getInstance().apply { clear(); set(year, month, 1, 0, 0, 0) }
+        val cal = TrTime.calendar().apply { clear(); set(year, month, 1, 0, 0, 0) }
         cal.add(Calendar.MONTH, -(monthCount - 1))
         return cal.timeInMillis to monthRange(year, month).second
     }

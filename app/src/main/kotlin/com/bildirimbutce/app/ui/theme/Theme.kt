@@ -69,16 +69,7 @@ data class AppColors(
     val isDark: Boolean
 ) {
     /** Kategori rengi - iki temada da ayni. */
-    fun categoryColor(category: Category): Color = when (category) {
-        Category.MARKET -> Color(0xFF2AE3AE)
-        Category.YEME_ICME -> Color(0xFFFFB020)
-        Category.ULASIM -> Color(0xFFC6F24E)
-        Category.FATURA -> Color(0xFF4FC3F7)
-        Category.ALISVERIS -> Color(0xFFFF6B5A)
-        Category.SAGLIK -> Color(0xFFFF8FB1)
-        Category.EGLENCE -> Color(0xFF8B7BFF)
-        Category.DIGER -> Color(0xFF7A8794)
-    }
+    fun categoryColor(category: Category): Color = Color(category.colorArgb)
 
     /** Islem satiri dolgusu: kategori renginin %12'si. */
     fun categoryTint(category: Category): Color = categoryColor(category).copy(alpha = 0.12f)

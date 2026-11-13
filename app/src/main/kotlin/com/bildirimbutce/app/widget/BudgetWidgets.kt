@@ -85,20 +85,6 @@ object BudgetWidgets {
         )
     }
 
-    /**
-     * Kategori rengi. `AppColors.categoryColor` ile **birebir ayni** olmali:
-     * RemoteViews Compose token'larina erisemedigi icin tablo burada ikinci kez
-     * yaziliyor, sapmasi kullanicinin ayni kategoriyi iki ekranda iki renkte
-     * gormesi demek.
-     */
-    internal fun categoryColor(category: Category): Int = when (category) {
-        Category.MARKET -> 0xFF2AE3AE
-        Category.YEME_ICME -> 0xFFFFB020
-        Category.ULASIM -> 0xFFC6F24E
-        Category.FATURA -> 0xFF4FC3F7
-        Category.ALISVERIS -> 0xFFFF6B5A
-        Category.SAGLIK -> 0xFFFF8FB1
-        Category.EGLENCE -> 0xFF8B7BFF
-        Category.DIGER -> 0xFF7A8794
-    }.toInt()
+    /** Kategori rengi; uygulamayla ayni kaynak ([Category.colorArgb]). */
+    internal fun categoryColor(category: Category): Int = category.colorArgb.toInt()
 }

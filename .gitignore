@@ -13,3 +13,6 @@ local.properties
 # Imzalama parolalari. Sablon icin keystore.properties.example (o commit edilir).
 /keystore.properties
 /app/release/
+
+# graphify bilgi grafigi ciktilari (yeniden uretilebilir)
+graphify-out/

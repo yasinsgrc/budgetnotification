@@ -1,6 +1,7 @@
 package com.bildirimbutce.app
 
 import android.content.Context
+import com.bildirimbutce.parser.TrTime
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.bildirimbutce.app.data.db.AppDatabase
@@ -36,7 +37,7 @@ internal fun hourBucketStart(millis: Long): Long =
  * kodu da (`Ledger.monthRange`, `MonthCursor.of`) onu kullaniyor.
  */
 internal fun millisAt(year: Int, month: Int, day: Int, hour: Int = 12): Long =
-    Calendar.getInstance().apply { clear(); set(year, month, day, hour, 0, 0) }.timeInMillis
+    TrTime.calendar().apply { clear(); set(year, month, day, hour, 0, 0) }.timeInMillis
 
 internal fun parsedTx(
     merchant: String? = "MIGROS",

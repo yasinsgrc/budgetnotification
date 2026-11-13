@@ -233,5 +233,5 @@ object Verify {
     }
 
     private fun timestamp(y: Int, m: Int, d: Int, h: Int, min: Int): Long =
-        Calendar.getInstance().apply { clear(); set(y, m, d, h, min, 0) }.timeInMillis
+        TrTime.calendar().apply { clear(); set(y, m, d, h, min, 0) }.timeInMillis
 }

@@ -1,15 +1,20 @@
 package com.bildirimbutce.parser
 
-/** Sabit kategori seti. */
-enum class Category(val label: String, val emoji: String) {
-    MARKET("Market", "\uD83D\uDED2"),
-    YEME_ICME("Yeme & İçme", "\uD83C\uDF7D"),
-    ULASIM("Ulaşım", "\uD83D\uDE97"),
-    FATURA("Fatura", "\uD83D\uDCC4"),
-    ALISVERIS("Alışveriş", "\uD83D\uDECD"),
-    SAGLIK("Sağlık", "\uD83D\uDC8A"),
-    EGLENCE("Eğlence", "\uD83C\uDFAC"),
-    DIGER("Diğer", "\u2753");
+/**
+ * Sabit kategori seti.
+ *
+ * Bir kategorinin adi, simgesi ve rengi yalnizca burada tanimlanir. Ekranlar
+ * ve widget rengi [colorArgb] uzerinden okur; yeni kategori eklemek tek satir.
+ */
+enum class Category(val label: String, val emoji: String, val colorArgb: Long) {
+    MARKET("Market", "\uD83D\uDED2", 0xFF2AE3AE),
+    YEME_ICME("Yeme & İçme", "\uD83C\uDF7D", 0xFFFFB020),
+    ULASIM("Ulaşım", "\uD83D\uDE97", 0xFFC6F24E),
+    FATURA("Fatura", "\uD83D\uDCC4", 0xFF4FC3F7),
+    ALISVERIS("Alışveriş", "\uD83D\uDECD", 0xFFFF6B5A),
+    SAGLIK("Sağlık", "\uD83D\uDC8A", 0xFFFF8FB1),
+    EGLENCE("Eğlence", "\uD83C\uDFAC", 0xFF8B7BFF),
+    DIGER("Diğer", "\u2753", 0xFF7A8794);
 
     companion object {
         fun from(name: String?): Category = entries.firstOrNull { it.name == name } ?: DIGER

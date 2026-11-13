@@ -1,6 +1,7 @@
 package com.bildirimbutce.app.ui.report
 
 import com.bildirimbutce.app.data.db.ExpenseEntity
+import com.bildirimbutce.parser.TrTime
 import com.bildirimbutce.app.ui.MonthCursor
 import com.bildirimbutce.app.ui.signedMinor
 import com.bildirimbutce.parser.Category
@@ -190,7 +191,7 @@ private fun weekdayPeak(sums: LongArray, peakIndex: Int?): WeekdayPeak? {
  * Gecmis aylarda ay kapandigi icin bolen ayin gun sayisi.
  */
 private fun daysCounted(cursor: MonthCursor, now: Long): Int {
-    val cal = Calendar.getInstance().apply { clear(); set(cursor.year, cursor.month, 1) }
+    val cal = TrTime.calendar().apply { clear(); set(cursor.year, cursor.month, 1) }
     val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
     if (MonthCursor.of(now) != cursor) return daysInMonth
     return MonthCursor.dayOf(now).coerceIn(1, daysInMonth)
@@ -198,6 +199,6 @@ private fun daysCounted(cursor: MonthCursor, now: Long): Int {
 
 /** Pazartesi = 0. `Calendar` pazari 1, cumartesiyi 7 sayar. */
 private fun weekdayIndex(millis: Long): Int {
-    val dow = Calendar.getInstance().apply { timeInMillis = millis }.get(Calendar.DAY_OF_WEEK)
+    val dow = TrTime.calendar().apply { timeInMillis = millis }.get(Calendar.DAY_OF_WEEK)
     return (dow + 5) % 7
 }
