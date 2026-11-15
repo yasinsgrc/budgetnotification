@@ -31,6 +31,7 @@ import com.bildirimbutce.app.ui.theme.AppRadius
 import com.bildirimbutce.app.ui.theme.AppSpace
 import com.bildirimbutce.app.ui.theme.AppText
 import com.bildirimbutce.app.ui.theme.AppTheme
+import com.bildirimbutce.app.ui.theme.icon
 import com.bildirimbutce.parser.Category
 
 /**
@@ -123,7 +124,7 @@ private fun RuleRow(rule: MerchantRuleEntity, onForget: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AppSpace.s1)
         ) {
-            Text(category.emoji, style = AppText.labelChip)
+            androidx.compose.material3.Icon(category.icon, contentDescription = null, tint = AppTheme.colors.categoryColor(category), modifier = Modifier.size(16.dp))
             Text(category.label, style = AppText.labelChip, color = AppTheme.colors.categoryColor(category))
         }
         Box(

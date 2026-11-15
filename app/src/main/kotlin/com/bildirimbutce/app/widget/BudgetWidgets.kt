@@ -73,24 +73,13 @@ object BudgetWidgets {
         return cursor to rows.toUiState(cursor, now)
     }
 
-    /**
-     * Widget'a dokununca uygulamayi acan niyet.
-     *
-     * [route] verilirse uygulama o hedefe gider (kilitli 4x2 widget paywall'a
-     * gonderiyor). Istek kodunun rotaya gore ayrilmasi sart: `FLAG_UPDATE_CURRENT`
-     * ayni istek kodundaki niyeti gunceller, iki widget ayni kodu paylassaydi
-     * ikisi de en son yazilan hedefe giderdi.
-     */
-    internal fun openApp(context: Context, route: String? = null): PendingIntent {
+    /** Widget'a dokununca uygulamayi acan niyet. */
+    internal fun openApp(context: Context): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            if (route != null) putExtra(MainActivity.EXTRA_ROUTE, route)
         }
         return PendingIntent.getActivity(
-            context,
-            route?.hashCode() ?: 0,
-            intent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
     }
 

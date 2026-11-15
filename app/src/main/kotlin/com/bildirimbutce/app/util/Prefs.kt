@@ -32,15 +32,6 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_PATTERN_VERSION, 0)
         set(v) = sp.edit().putInt(KEY_PATTERN_VERSION, v).apply()
 
-    /**
-     * Pro yetkisi (E bolumu). Tek dogruluk kaynagi degil, **onbellek**: satin
-     * almanin kendisi Play Store'da durur, bu bayrak yalnizca uygulamanin onu
-     * her acilista yeniden sormadan bilebilmesi icin var.
-     *
-     * Bu yuzden ekranlar bayragi dogrudan okumuyor,
-     * [com.bildirimbutce.app.data.ProAccess] uzerinden geciliyor: Play'den
-     * gelen cevabi karsilayacak tek bir yer olmasi gerekiyor.
-     */
     /** Aylik harcama limiti, kurus. 0 = limit yok. */
     var monthlyLimitMinor: Long
         get() = sp.getLong(KEY_MONTHLY_LIMIT, 0L)
@@ -51,16 +42,29 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_HIDE_WIDGET_AMOUNTS, false)
         set(v) = sp.edit().putBoolean(KEY_HIDE_WIDGET_AMOUNTS, v).apply()
 
-    var isPro: Boolean
-        get() = sp.getBoolean(KEY_PRO, false)
-        set(v) = sp.edit().putBoolean(KEY_PRO, v).apply()
+    /**
+     * Kategori basina aylik limit, kurus. 0 = limit yok.
+     *
+     * Anahtar kategorinin enum adi: ad degismedigi surece limit kaybolmaz.
+     */
+    fun categoryLimitMinor(categoryName: String): Long =
+        sp.getLong(KEY_CATEGORY_LIMIT + categoryName, 0L)
+
+    fun setCategoryLimitMinor(categoryName: String, minor: Long) =
+        sp.edit().putLong(KEY_CATEGORY_LIMIT + categoryName, minor.coerceAtLeast(0L)).apply()
+
+    /** Tema tercihi: "SYSTEM" | "LIGHT" | "DARK". Bilinmeyen deger sistem sayilir. */
+    var themeMode: String
+        get() = sp.getString(KEY_THEME, "SYSTEM") ?: "SYSTEM"
+        set(v) = sp.edit().putString(KEY_THEME, v).apply()
 
     private companion object {
         const val KEY_ONBOARDING = "onboarding_done"
         const val KEY_SOURCES = "enabled_sources"
         const val KEY_PATTERN_VERSION = "pattern_version"
-        const val KEY_PRO = "pro_entitlement"
         const val KEY_HIDE_WIDGET_AMOUNTS = "hide_widget_amounts"
         const val KEY_MONTHLY_LIMIT = "monthly_limit_minor"
+        const val KEY_CATEGORY_LIMIT = "category_limit_minor_"
+        const val KEY_THEME = "theme_mode"
     }
 }

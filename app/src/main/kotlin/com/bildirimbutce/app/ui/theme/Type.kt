@@ -94,6 +94,68 @@ object AppText {
         fontFeatureSettings = TABULAR
     )
 
+    /** Siyah kahraman karttaki tutar ("Bu ay harcanan"). */
+    val displayCard = TextStyle(
+        fontFamily = Grotesk,
+        fontWeight = FontWeight.Bold,
+        fontSize = 44.sp,
+        lineHeight = 46.sp,
+        letterSpacing = (-0.04).em,
+        fontFeatureSettings = TABULAR
+    )
+
+    /** Sekme ekranlarinin basligi: "Bütçe", "İçgörüler". */
+    val screenTitle = TextStyle(
+        fontFamily = Grotesk,
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.03).em
+    )
+
+    /** Bolum basligi: "Para nereye gitti", "Son hareketler". */
+    val sectionTitle = TextStyle(
+        fontFamily = Grotesk,
+        fontWeight = FontWeight.Bold,
+        fontSize = 18.sp,
+        lineHeight = 22.sp,
+        letterSpacing = (-0.02).em
+    )
+
+    /*
+     * Asagidaki uc tutar stilinde `tnum` BILEREK yok. Schibsted Grotesk'te
+     * tabular ozellik virgulu de rakam genisligine cekiyor ("245 , 90");
+     * bu stiller sayarak degismiyor, titreme riski yok. Sayan dev rakamlarda
+     * (display*) kurus ayri yazildigi icin virgul hic gecmiyor.
+     */
+
+    /** Kategori kartindaki ve ozet satirlarindaki kalin tutar. */
+    val amountCard = TextStyle(
+        fontFamily = Grotesk,
+        fontWeight = FontWeight.Bold,
+        fontSize = 22.sp,
+        lineHeight = 24.sp,
+        letterSpacing = (-0.02).em
+    )
+
+    /** Kart ici orta boy tutar: istatistik kutulari, butce karti. */
+    val amountMedium = TextStyle(
+        fontFamily = Grotesk,
+        fontWeight = FontWeight.Bold,
+        fontSize = 26.sp,
+        lineHeight = 28.sp,
+        letterSpacing = (-0.03).em
+    )
+
+    /** Rozet metni: "DOLDU", "Yolunda", "↓ %8". */
+    val badge = TextStyle(
+        fontFamily = Grotesk,
+        fontWeight = FontWeight.Bold,
+        fontSize = 11.5.sp,
+        lineHeight = 13.sp,
+        letterSpacing = 0.02.em
+    )
+
     /** Onboarding A1 kahraman basligi. Tasarim: 600 40px/1.04 -.035em. */
     val headline = TextStyle(
         fontFamily = Grotesk,
@@ -212,8 +274,7 @@ object AppText {
         fontFamily = Grotesk,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
-        lineHeight = 17.sp,
-        fontFeatureSettings = TABULAR
+        lineHeight = 17.sp
     )
 
     /** Tarih, kategori, kaynak satiri. */

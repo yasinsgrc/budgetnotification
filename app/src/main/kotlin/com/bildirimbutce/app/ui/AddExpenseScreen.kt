@@ -1,40 +1,47 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package com.bildirimbutce.app.ui
 
 import androidx.compose.foundation.background
-import com.bildirimbutce.app.ui.motion.pressClick
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bildirimbutce.app.ui.components.CardShape
+import com.bildirimbutce.app.ui.components.CategoryChip
+import com.bildirimbutce.app.ui.components.CircleIconButton
+import com.bildirimbutce.app.ui.components.Kicker
+import com.bildirimbutce.app.ui.components.PrimaryButton
+import com.bildirimbutce.app.ui.components.appFieldColors
+import com.bildirimbutce.app.ui.components.softCard
 import com.bildirimbutce.app.ui.theme.AppRadius
 import com.bildirimbutce.app.ui.theme.AppSpace
 import com.bildirimbutce.app.ui.theme.AppText
@@ -48,14 +55,13 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * D2 - elle harcama girisi.
+ * Elle harcama girisi.
  *
- * Bu ekran estetik bir ek degil, yedek yol: Play Console bildirim erisimini
- * reddederse geriye yayinlanabilir bir butce defteri kalmasi gerekiyor.
+ * Bu ekran estetik bir ek degil, yedek yol: bildirim erisimi verilmezse elde
+ * calisan bir butce defteri kalmasi gerekiyor.
  *
  * Tek zorunlu alan tutar. Isyeri bos birakilabilir (liste "Bilinmeyen isyeri"
- * gosterir, bildirimden gelen kayitlarda da oyle), kategori bos birakilirsa
- * isyeri adindan tahmin edilir.
+ * gosterir), kategori bos birakilirsa isyeri adindan tahmin edilir.
  */
 @Composable
 fun AddExpenseScreen(
@@ -64,6 +70,9 @@ fun AddExpenseScreen(
 ) {
     val draft by viewModel.draft.collectAsStateWithLifecycle()
     val amountFocus = remember { FocusRequester() }
+    val colors = AppTheme.colors
+    // Yazilan tutarda virgul geciyor; tabular ozellik onu genislettigi icin kapali.
+    val amountStyle = AppText.displayCard.copy(fontFeatureSettings = null)
 
     // Ekran tek is icin aciliyor; klavye hazir gelsin, kullanici once tutari yazar.
     LaunchedEffect(Unit) { amountFocus.requestFocus() }
@@ -72,166 +81,120 @@ fun AddExpenseScreen(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = AppSpace.s6)
+            .imePadding()
     ) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(vertical = AppSpace.s4),
-            horizontalArrangement = Arrangement.SpaceBetween,
+                .padding(horizontal = AppSpace.screen, vertical = AppSpace.s3),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("ELLE HARCAMA EKLE", style = AppText.kicker, color = AppTheme.colors.onBackgroundMuted)
-            Box(
-                Modifier
-                    .size(AppSpace.s6)
-                    .clip(RoundedCornerShape(AppRadius.sm))
-                    .background(AppTheme.colors.surfaceMuted)
-                    .pressClick(onClick = onDone),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("✕", style = AppText.metaMono, color = AppTheme.colors.onBackgroundMuted)
-            }
-        }
-
-        Text("TUTAR", style = AppText.kicker, color = AppTheme.colors.onBackgroundMuted)
-        Spacer(Modifier.height(AppSpace.s2))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextField(
-                value = draft.amountText,
-                onValueChange = viewModel::setAmount,
-                placeholder = {
-                    Text(
-                        "0,00",
-                        style = AppText.displaySheet,
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f)
-                    )
-                },
-                singleLine = true,
-                textStyle = AppText.displaySheet,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Decimal,
-                    imeAction = ImeAction.Next
-                ),
-                shape = RoundedCornerShape(AppRadius.md),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = AppTheme.colors.surfaceMuted,
-                    unfocusedContainerColor = AppTheme.colors.surfaceMuted,
-                    focusedIndicatorColor = AppTheme.colors.brandBright,
-                    unfocusedIndicatorColor = MaterialTheme.colorScheme.outline
-                ),
-                modifier = Modifier
-                    .weight(1f)
-                    .focusRequester(amountFocus)
-            )
             Text(
-                withLiraFallback(LIRA),
-                style = AppText.currencyMark,
-                color = AppTheme.colors.onBackgroundMuted,
-                modifier = Modifier.padding(start = AppSpace.s3)
+                "Harcama ekle",
+                style = AppText.screenTitle,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f)
             )
+            CircleIconButton(Icons.Rounded.Close, "Kapat", onDone)
         }
 
-        Spacer(Modifier.height(AppSpace.s5))
-        Text("İŞYERİ", style = AppText.kicker, color = AppTheme.colors.onBackgroundMuted)
-        Spacer(Modifier.height(AppSpace.s2))
-        TextField(
-            value = draft.merchant,
-            onValueChange = viewModel::setMerchant,
-            placeholder = { Text("İsteğe bağlı", style = AppText.bodyLarge) },
-            singleLine = true,
-            textStyle = AppText.bodyLarge,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            shape = RoundedCornerShape(AppRadius.md),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = AppTheme.colors.surfaceMuted,
-                unfocusedContainerColor = AppTheme.colors.surfaceMuted,
-                focusedIndicatorColor = AppTheme.colors.brandBright,
-                unfocusedIndicatorColor = MaterialTheme.colorScheme.outline
-            ),
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(Modifier.height(AppSpace.s5))
-        Text("KATEGORİ", style = AppText.kicker, color = AppTheme.colors.onBackgroundMuted)
-        Spacer(Modifier.height(AppSpace.s2))
-        val selected = draft.effectiveCategory
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(AppSpace.s2)) {
-            items(Category.entries.toList()) { category ->
-                CategoryChip(
-                    category = category,
-                    selected = category == selected,
-                    onClick = { viewModel.setCategory(category) }
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = AppSpace.screen),
+            verticalArrangement = Arrangement.spacedBy(AppSpace.s4)
+        ) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .softCard(CardShape)
+                    .padding(AppSpace.s5)
+            ) {
+                Kicker("Tutar")
+                Spacer(Modifier.height(AppSpace.s2))
+                TextField(
+                    value = draft.amountText,
+                    onValueChange = viewModel::setAmount,
+                    placeholder = {
+                        Text("0,00", style = amountStyle, color = colors.onBackgroundMuted.copy(alpha = 0.4f))
+                    },
+                    prefix = {
+                        Text(withLiraFallback(LIRA), style = amountStyle, color = colors.onBackgroundMuted)
+                    },
+                    singleLine = true,
+                    textStyle = amountStyle,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                    shape = RoundedCornerShape(AppRadius.md),
+                    colors = appFieldColors(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(amountFocus)
+                )
+                Spacer(Modifier.height(AppSpace.s4))
+                Kicker("İşyeri")
+                Spacer(Modifier.height(AppSpace.s2))
+                TextField(
+                    value = draft.merchant,
+                    onValueChange = viewModel::setMerchant,
+                    placeholder = {
+                        Text("İsteğe bağlı", style = AppText.bodyLarge, color = colors.onBackgroundMuted)
+                    },
+                    singleLine = true,
+                    textStyle = AppText.bodyLarge,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    shape = RoundedCornerShape(AppRadius.md),
+                    colors = appFieldColors(),
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
-        }
-        if (draft.category == null) {
-            Spacer(Modifier.height(AppSpace.s2))
+
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .softCard(CardShape)
+                    .padding(AppSpace.s5)
+            ) {
+                Kicker("Kategori")
+                Spacer(Modifier.height(AppSpace.s3))
+                val selected = draft.effectiveCategory
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(AppSpace.s2),
+                    verticalArrangement = Arrangement.spacedBy(AppSpace.s2)
+                ) {
+                    Category.entries.forEach { category ->
+                        CategoryChip(category, selected = category == selected) { viewModel.setCategory(category) }
+                    }
+                }
+                if (draft.category == null) {
+                    Spacer(Modifier.height(AppSpace.s3))
+                    Text(
+                        "İşyeri adından tahmin edildi; yanlışsa dokun, düzelt.",
+                        style = AppText.bodySmall,
+                        color = colors.onBackgroundMuted
+                    )
+                }
+            }
+
             Text(
-                "İşyeri adından tahmin edildi — yanlışsa dokun, düzelt.",
+                "Tarih: ${dateTimeFormat.format(Date())}",
                 style = AppText.bodySmall,
-                color = AppTheme.colors.onBackgroundMuted
+                color = colors.onBackgroundMuted
             )
+            Spacer(Modifier.height(AppSpace.s2))
         }
 
-        Spacer(Modifier.height(AppSpace.s5))
-        Text(
-            "TARİH · ${dateTimeFormat.format(Date()).uppercase(Locale("tr", "TR"))}",
-            style = AppText.metaMono,
-            color = AppTheme.colors.onBackgroundMuted
-        )
-
-        Spacer(Modifier.height(AppSpace.s6))
-        SaveButton(enabled = draft.canSave) { viewModel.save(onDone) }
-    }
-}
-
-@Composable
-private fun CategoryChip(category: Category, selected: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .clip(RoundedCornerShape(AppRadius.md))
-            .background(if (selected) AppTheme.colors.categoryTint(category) else AppTheme.colors.surfaceMuted)
-            .border(
-                1.dp,
-                if (selected) AppTheme.colors.categoryTintBorder(category) else MaterialTheme.colorScheme.outline,
-                RoundedCornerShape(AppRadius.md)
-            )
-            .pressClick(onClick = onClick)
-            .padding(horizontal = AppSpace.s3, vertical = AppSpace.s2),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AppSpace.s2)
-    ) {
-        Text(category.emoji, style = AppText.labelChip)
-        Text(
-            category.label,
-            style = AppText.labelChip,
-            color = if (selected) AppTheme.colors.categoryColor(category) else MaterialTheme.colorScheme.onBackground
-        )
-    }
-}
-
-/**
- * Tutar cozulemedigi surece buton soluk ve tiklanamaz. Alternatif, dokununca
- * sessizce hicbir sey yapmayan bir butondu: kullanici kaydettigini sanardi.
- */
-@Composable
-private fun SaveButton(enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(AppRadius.md))
-            .background(if (enabled) AppTheme.colors.brandBright else AppTheme.colors.surfaceMuted)
-            .pressClick(enabled = enabled, onClick = onClick)
-            .padding(vertical = AppSpace.s3),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
+        // Tutar cozulemedigi surece buton soluk ve tiklanamaz. Dokununca
+        // sessizce hicbir sey yapmayan bir buton, kaydedildi sanilirdi.
+        PrimaryButton(
             "Kaydet",
-            style = AppText.labelButton,
-            color = if (enabled) MaterialTheme.colorScheme.background else AppTheme.colors.onBackgroundMuted
+            onClick = { viewModel.save(onDone) },
+            enabled = draft.canSave,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = AppSpace.screen, vertical = AppSpace.s4)
         )
     }
 }
 
-private val dateTimeFormat = SimpleDateFormat("d MMM HH:mm", Locale("tr", "TR")).apply { timeZone = TrTime.ZONE }
+private val dateTimeFormat = SimpleDateFormat("d MMMM HH:mm", Locale("tr", "TR")).apply { timeZone = TrTime.ZONE }

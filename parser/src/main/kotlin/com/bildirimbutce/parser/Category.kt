@@ -5,16 +5,19 @@ package com.bildirimbutce.parser
  *
  * Bir kategorinin adi, simgesi ve rengi yalnizca burada tanimlanir. Ekranlar
  * ve widget rengi [colorArgb] uzerinden okur; yeni kategori eklemek tek satir.
+ *
+ * Renkler dolu kart zemini olarak kullaniliyor (ustunde beyaz yazi), bu yuzden
+ * pastel degil doygun tonlar: her biri beyaz metinle okunur kalmali.
  */
 enum class Category(val label: String, val emoji: String, val colorArgb: Long) {
-    MARKET("Market", "\uD83D\uDED2", 0xFF2AE3AE),
-    YEME_ICME("Yeme & İçme", "\uD83C\uDF7D", 0xFFFFB020),
-    ULASIM("Ulaşım", "\uD83D\uDE97", 0xFFC6F24E),
-    FATURA("Fatura", "\uD83D\uDCC4", 0xFF4FC3F7),
-    ALISVERIS("Alışveriş", "\uD83D\uDECD", 0xFFFF6B5A),
-    SAGLIK("Sağlık", "\uD83D\uDC8A", 0xFFFF8FB1),
-    EGLENCE("Eğlence", "\uD83C\uDFAC", 0xFF8B7BFF),
-    DIGER("Diğer", "\u2753", 0xFF7A8794);
+    MARKET("Market", "\uD83D\uDED2", 0xFF1FAF7F),
+    YEME_ICME("Yeme & İçme", "\uD83C\uDF7D", 0xFFF9634F),
+    ULASIM("Ulaşım", "\uD83D\uDE97", 0xFF8468F5),
+    FATURA("Fatura", "\uD83D\uDCC4", 0xFF3B8EF5),
+    ALISVERIS("Alışveriş", "\uD83D\uDECD", 0xFFF09A1A),
+    SAGLIK("Sağlık", "\uD83D\uDC8A", 0xFFF0609A),
+    EGLENCE("Eğlence", "\uD83C\uDFAC", 0xFF16A5B8),
+    DIGER("Diğer", "\u2753", 0xFF7C8494);
 
     companion object {
         fun from(name: String?): Category = entries.firstOrNull { it.name == name } ?: DIGER

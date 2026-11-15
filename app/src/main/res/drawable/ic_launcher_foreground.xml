@@ -17,7 +17,7 @@
   (rozet yaricapi 7 + cizgi yarim kalinligi 3.75). Rozeti buyutmeyin.
 
   Renkler Theme.kt ile ayni: zemin @color/ic_launcher_background (#0E7C66,
-  BrandLight), rozet #14B88F (brandBright).
+  BrandLight), rozet #14B88F (accent).
 
   Tek renkli surum ayri dosyada: ic_launcher_monochrome.xml. Geometri ikisinde
   ayni; birini degistirirken digerini de guncelleyin.

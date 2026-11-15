@@ -148,7 +148,9 @@ class TypeScaleTest {
         listOf(
             "displayAmount" to AppText.displayAmount,
             "displaySheet" to AppText.displaySheet,
-            "amountRow" to AppText.amountRow
+            // Sayarak degisen stiller. Satir tutarlari (amountRow) saymiyor ve
+            // tnum virgulu de genislettigi icin bilerek disarida.
+            "displayCard" to AppText.displayCard
         ).forEach { (ad, stil) ->
             assertEquals("$ad tabular figur tasimali", "tnum", stil.fontFeatureSettings)
         }

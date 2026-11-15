@@ -7,14 +7,11 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import com.bildirimbutce.app.R
-import com.bildirimbutce.app.data.StoredProAccess
-import com.bildirimbutce.app.ui.nav.Route
 import com.bildirimbutce.app.ui.theme.liraSpanned
-import com.bildirimbutce.app.util.Prefs
 import kotlinx.coroutines.launch
 
 /**
- * 4x2 Pro widget: ay toplami, degisim rozeti ve kategori kirilimi.
+ * 4x2 widget: ay toplami, degisim rozeti ve kategori kirilimi.
  *
  * 2x1 ([BudgetWidget]) "ne kadar harcadim" sorusunu cevapliyor; bu widget
  * "nereye gitti"yi de ekliyor. Ucretsiz surumde kilitli - yol haritasi 12. madde
@@ -44,32 +41,12 @@ class WideBudgetWidget : AppWidgetProvider() {
         }
 
         private fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
-            // Yetki bayrak olarak degil arayuz olarak okunuyor: satin alma yolu
-            // baglandiginda degisecek olan `StoredProAccess`, burasi degil.
-            if (!StoredProAccess(Prefs(context)).isPro.value) {
-                val locked = lockedViews(context)
-                ids.forEach { manager.updateAppWidget(it, locked) }
-                return
-            }
             BudgetWidgets.scope.launch {
                 val (cursor, state) = BudgetWidgets.currentMonth(context)
                 val views = dataViews(context, state.wideSnapshot(cursor, BudgetWidgets.amountsHidden(context)))
                 ids.forEach { manager.updateAppWidget(it, views) }
             }
         }
-
-        /**
-         * Kilitli hal. Uygulama acilmiyor, dogrudan paywall aciliyor: "Pro'da"
-         * yazip kullaniciyi ana ekrana birakmak, 9. maddede kaldirilan olu
-         * tiklamalarin uzun yoldan yapilmis hali olurdu.
-         */
-        private fun lockedViews(context: Context) =
-            RemoteViews(context.packageName, R.layout.widget_budget_wide_locked).apply {
-                setOnClickPendingIntent(
-                    R.id.widget_wide_locked_root,
-                    BudgetWidgets.openApp(context, Route.PAYWALL)
-                )
-            }
 
         private fun dataViews(context: Context, snapshot: WideWidgetSnapshot) =
             RemoteViews(context.packageName, R.layout.widget_budget_wide).apply {

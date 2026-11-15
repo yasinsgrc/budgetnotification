@@ -1,21 +1,7 @@
 package com.bildirimbutce.app.ui.settings
 
-import androidx.compose.foundation.background
-import com.bildirimbutce.app.widget.BudgetWidgets
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.ui.text.input.KeyboardType
-import com.bildirimbutce.app.ui.theme.LIRA
-import com.bildirimbutce.app.ui.theme.withLiraFallback
-import com.bildirimbutce.app.util.Prefs
-import com.bildirimbutce.parser.Money
-import com.bildirimbutce.app.ui.motion.pressClick
-import androidx.compose.foundation.border
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,114 +11,135 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bildirimbutce.app.BuildConfig
-import com.bildirimbutce.app.ui.theme.AppRadius
+import com.bildirimbutce.app.debug.TestNotificationSeeder
+import com.bildirimbutce.app.ui.HomeViewModel
+import com.bildirimbutce.app.ui.components.AmountSheet
+import com.bildirimbutce.app.ui.components.BackTopBar
+import com.bildirimbutce.app.ui.components.CardShape
+import com.bildirimbutce.app.ui.components.IconBubble
+import com.bildirimbutce.app.ui.components.Kicker
+import com.bildirimbutce.app.ui.components.softCard
+import com.bildirimbutce.app.ui.motion.Motion
+import com.bildirimbutce.app.ui.motion.pressClick
 import com.bildirimbutce.app.ui.theme.AppSpace
 import com.bildirimbutce.app.ui.theme.AppText
 import com.bildirimbutce.app.ui.theme.AppTheme
+import com.bildirimbutce.app.ui.theme.ThemeMode
+import com.bildirimbutce.app.ui.theme.ThemeState
+import com.bildirimbutce.app.ui.theme.lira
+import com.bildirimbutce.app.ui.theme.withLiraFallback
 import com.bildirimbutce.app.util.NotificationAccess
+import com.bildirimbutce.app.util.Prefs
+import com.bildirimbutce.app.widget.BudgetWidgets
+import kotlinx.coroutines.launch
 
 /**
- * F1 - ayarlar.
+ * Ayarlar sekmesi.
  *
  * Bolumun tamami seffaflik uzerine kurulu: bildirimleri okuyan bir uygulamanin
- * neyi okudugunu ve neyi okumadigini gosterebilmesi gerekiyor. Bu yuzden dort
- * ekranin ucu (kaynaklar, kurallar, izinler) sayilarla konusuyor ve sayilarin
- * hepsi calisan koddan okunuyor - hicbiri ekrana elle yazilmadi.
+ * neyi okudugunu ve neyi okumadigini gosterebilmesi gerekiyor. Sayilarin hepsi
+ * calisan koddan okunuyor - hicbiri ekrana elle yazilmadi.
  */
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
-    onBack: () -> Unit,
+    homeViewModel: HomeViewModel,
+    permissionGranted: Boolean,
     onSources: () -> Unit,
     onRules: () -> Unit,
     onPrivacy: () -> Unit
 ) {
     val context = LocalContext.current
+    val colors = AppTheme.colors
     val sourceRows by viewModel.sourceRows.collectAsStateWithLifecycle()
     val rules by viewModel.rules.collectAsStateWithLifecycle()
     val expenseCount by viewModel.expenseCount.collectAsStateWithLifecycle()
     val patternVersion by viewModel.patternVersion.collectAsStateWithLifecycle()
-
-    // Izin sistem ayarindan veriliyor; kullanici oradan dondugunde satirin hala
-    // "kapali" demesi, uygulamanin kendi durumunu bilmedigi izlenimini verirdi.
-    var permissionGranted by remember { mutableStateOf(NotificationAccess.isGranted(context)) }
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                permissionGranted = NotificationAccess.isGranted(context)
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
+    val limits by homeViewModel.limits.collectAsStateWithLifecycle()
 
     val prefs = remember { Prefs(context) }
-    var limitMinor by remember { mutableLongStateOf(prefs.monthlyLimitMinor) }
     var editingLimit by remember { mutableStateOf(false) }
     var hideAmounts by remember { mutableStateOf(prefs.hideWidgetAmounts) }
+    val scope = rememberCoroutineScope()
 
     Column(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
+            .padding(bottom = AppSpace.navClearance)
     ) {
-        SettingsTopBar("Ayarlar", onBack)
+        Text(
+            "Ayarlar",
+            style = AppText.screenTitle,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(horizontal = AppSpace.screen, vertical = AppSpace.s4)
+        )
 
-        SettingsGroup("BİLDİRİM") {
+        SettingsGroup("Bildirim") {
             SettingsRow(
-                icon = "🔔",
+                icon = Icons.Rounded.Notifications,
+                tint = colors.accent,
                 label = "Bildirim erişimi",
-                sub = "sistem ayarından verilir",
-                value = if (permissionGranted) "AÇIK" else "KAPALI",
-                valueColor = if (permissionGranted) AppTheme.colors.refund else AppTheme.colors.warning,
+                sub = "Sistem ayarından verilir",
+                value = if (permissionGranted) "Açık" else "Kapalı",
+                valueColor = if (permissionGranted) colors.refund else colors.warning,
                 onClick = { context.startActivity(NotificationAccess.settingsIntent()) }
             )
             SettingsRow(
-                icon = "🏦",
+                icon = Icons.Rounded.AccountBalance,
+                tint = Color(0xFF3B8EF5),
                 label = "Kaynaklar",
-                sub = "dinlenen uygulamalar",
+                sub = "Dinlenen banka uygulamaları",
                 value = "${sourceRows.count { it.enabled }} / ${sourceRows.size}",
                 onClick = onSources
             )
         }
 
-        SettingsGroup("BÜTÇE") {
+        SettingsGroup("Bütçe") {
             SettingsRow(
-                icon = "🎯",
-                label = "Aylık limit",
-                sub = "yaklaşınca ana ekran uyarır",
-                value = if (limitMinor > 0) "${Money.format(limitMinor)} $LIRA" else "YOK",
+                icon = Icons.Rounded.Flag,
+                tint = Color(0xFF1FAF7F),
+                label = "Aylık bütçe",
+                sub = "Yaklaşınca renkler uyarır",
+                value = if (limits.monthlyMinor > 0) lira(limits.monthlyMinor) else "Yok",
                 onClick = { editingLimit = true }
             )
             SettingsRow(
-                icon = "🙈",
+                icon = Icons.Rounded.VisibilityOff,
+                tint = Color(0xFF8468F5),
                 label = "Widget'ta tutarları gizle",
-                sub = "rakam yerine nokta görünür",
-                value = if (hideAmounts) "AÇIK" else "KAPALI",
-                valueColor = if (hideAmounts) AppTheme.colors.refund else Color.Unspecified,
+                sub = "Rakam yerine nokta görünür",
+                value = if (hideAmounts) "Açık" else "Kapalı",
+                valueColor = if (hideAmounts) colors.refund else Color.Unspecified,
                 onClick = {
                     hideAmounts = !hideAmounts
                     prefs.hideWidgetAmounts = hideAmounts
@@ -141,157 +148,132 @@ fun SettingsScreen(
             )
         }
 
-        SettingsGroup("VERİ") {
+        SettingsGroup("Görünüm") {
             SettingsRow(
-                icon = "🧠",
+                icon = Icons.Rounded.Contrast,
+                tint = Color(0xFFF09A1A),
+                label = "Tema",
+                sub = "Dokunarak değiştir",
+                value = when (ThemeState.mode) {
+                    ThemeMode.SYSTEM -> "Sistem"
+                    ThemeMode.LIGHT -> "Aydınlık"
+                    ThemeMode.DARK -> "Koyu"
+                },
+                onClick = {
+                    val next = ThemeMode.entries[(ThemeState.mode.ordinal + 1) % ThemeMode.entries.size]
+                    ThemeState.mode = next
+                    prefs.themeMode = next.name
+                }
+            )
+        }
+
+        SettingsGroup("Veri") {
+            SettingsRow(
+                icon = Icons.Rounded.Psychology,
+                tint = Color(0xFFF0609A),
                 label = "Öğrenilen kurallar",
-                sub = "işyeri → kategori",
+                sub = "İşyeri → kategori",
                 value = "${rules.size}",
                 onClick = onRules
             )
             SettingsRow(
-                icon = "🔒",
+                icon = Icons.Rounded.Lock,
+                tint = Color(0xFF16A5B8),
                 label = "Verilerin nereye gidiyor",
-                sub = "izin listesi ve sayılar",
-                value = "→",
+                sub = "İzin listesi ve sayılar",
+                value = "",
                 onClick = onPrivacy
             )
         }
 
+        if (BuildConfig.DEBUG) {
+            SettingsGroup("Geliştirici") {
+                SettingsRow(
+                    icon = Icons.Rounded.BugReport,
+                    tint = colors.onBackgroundMuted,
+                    label = "Test bildirimi ekle",
+                    sub = "Yalnızca debug derlemesinde",
+                    value = "",
+                    onClick = {
+                        scope.launch {
+                            val added = TestNotificationSeeder.seed(context)
+                            Toast.makeText(context, "$added test kaydı eklendi", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.BugReport,
+                    tint = colors.onBackgroundMuted,
+                    label = "Örnek veri yükle",
+                    sub = "Son aylara yayılmış harcamalar",
+                    value = "",
+                    onClick = {
+                        scope.launch {
+                            val added = TestNotificationSeeder.seedDemo(context)
+                            Toast.makeText(context, "$added örnek kayıt eklendi", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                )
+            }
+        }
+
         Spacer(Modifier.height(AppSpace.s5))
         Text(
-            "sürüm ${BuildConfig.VERSION_NAME} · desen seti v$patternVersion · $expenseCount kayıt\n" +
-                "MIT lisansı · internet izni yok",
-            style = AppText.metaMono,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.32f),
-            modifier = Modifier.padding(horizontal = AppSpace.s6)
+            "Sürüm ${BuildConfig.VERSION_NAME} · desen seti v$patternVersion · $expenseCount kayıt",
+            style = AppText.bodySmall,
+            color = colors.onBackgroundMuted,
+            modifier = Modifier.padding(horizontal = AppSpace.screen)
         )
-        Spacer(Modifier.height(AppSpace.s8))
     }
 
     if (editingLimit) {
-        LimitDialog(
-            currentMinor = limitMinor,
+        AmountSheet(
+            title = "Aylık bütçe",
+            description = "Bir ayda harcamak istediğin toplam tutar. Yüzde 80'ine gelince renkler uyarı tonuna döner.",
+            currentMinor = limits.monthlyMinor,
             onDismiss = { editingLimit = false },
-            onSave = { minor ->
-                prefs.monthlyLimitMinor = minor
-                limitMinor = minor
-                BudgetWidgets.refreshAll(context.applicationContext)
-                editingLimit = false
-            }
+            onSave = { homeViewModel.setMonthlyLimit(it); editingLimit = false }
         )
     }
 }
 
-/**
- * Aylik limit girisi. Tutar [Money.toMinor] ile okunur: banka bildirimleriyle
- * ayni ayristirici, "12.500" ve "12500,50" ikisi de kabul.
- */
+/** Ayarlar alt ekranlarinin (kaynaklar, kurallar, gizlilik) baslik cubugu. */
 @Composable
-private fun LimitDialog(currentMinor: Long, onDismiss: () -> Unit, onSave: (Long) -> Unit) {
-    var text by remember { mutableStateOf(if (currentMinor > 0) Money.format(currentMinor) else "") }
-    val parsed = Money.toMinor(text)
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("Aylık limit", style = AppText.titleCard) },
-        text = {
-            Column {
-                Text(
-                    "Bir ayda aşmak istemediğin toplam. Yüzde 80'ine gelince ana ekrandaki çubuk uyarı rengine döner.",
-                    style = AppText.bodySmall,
-                    color = AppTheme.colors.onBackgroundMuted
-                )
-                Spacer(Modifier.height(AppSpace.s4))
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    singleLine = true,
-                    textStyle = AppText.amountRow,
-                    placeholder = { Text("10.000", style = AppText.amountRow) },
-                    suffix = { Text(withLiraFallback(LIRA), style = AppText.amountRow) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { parsed?.let(onSave) }, enabled = parsed != null) { Text("Kaydet") }
-        },
-        dismissButton = {
-            Row {
-                if (currentMinor > 0) TextButton(onClick = { onSave(0L) }) { Text("Limiti kaldır") }
-                TextButton(onClick = onDismiss) { Text("Vazgeç") }
-            }
-        }
-    )
-}
-
-/** Ayarlar bolumundeki dort ekranin ortak baslik cubugu. */
-@Composable
-internal fun SettingsTopBar(title: String, onBack: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = AppSpace.s6, vertical = AppSpace.s4),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AppSpace.s3)
-    ) {
-        Box(
-            Modifier
-                .size(AppSpace.s6)
-                .clip(RoundedCornerShape(AppRadius.sm))
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(AppRadius.sm))
-                .pressClick(onClick = onBack),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("‹", style = AppText.bodyLarge, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.66f))
-        }
-        Text(title, style = AppText.titleScreen, color = MaterialTheme.colorScheme.onBackground)
-    }
-}
+internal fun SettingsTopBar(title: String, onBack: () -> Unit) = BackTopBar(title, onBack)
 
 /** Ayarlar bolumundeki bolum basligi. */
 @Composable
 internal fun SettingsKicker(text: String) {
-    Text(
+    Kicker(
         text,
-        style = AppText.kicker,
-        color = AppTheme.colors.onBackgroundMuted,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = AppSpace.s6, vertical = AppSpace.s3)
+            .padding(horizontal = AppSpace.screen + AppSpace.s1, vertical = AppSpace.s3)
     )
 }
 
-/**
- * Baslik + satirlarin tek bir kart icinde toplanmasi.
- *
- * Satirlari ayiran 1dp cizgi kartin zemininden geliyor: her satira ayri
- * kenarlik cizmek 26dp'lik ekran boslugunda cizgileri kalinlastirip listeyi
- * tabloya cevirmisti.
- */
+/** Baslik + satirlarin tek bir beyaz kart icinde toplanmasi. */
 @Composable
 private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
     Column {
         SettingsKicker(title)
         Column(
             Modifier
-                .padding(horizontal = AppSpace.s6)
+                .padding(horizontal = AppSpace.screen)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(AppRadius.md))
-                .background(MaterialTheme.colorScheme.outlineVariant),
-            verticalArrangement = Arrangement.spacedBy(1.dp)
+                .softCard(CardShape, elevation = 10.dp)
+                .padding(vertical = AppSpace.s1)
         ) {
             content()
         }
+        Spacer(Modifier.height(AppSpace.s2))
     }
 }
 
 @Composable
 private fun SettingsRow(
-    icon: String,
+    icon: ImageVector,
+    tint: Color,
     label: String,
     sub: String,
     value: String,
@@ -301,30 +283,42 @@ private fun SettingsRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-            .pressClick(onClick = onClick)
+            .pressClick(scale = Motion.PRESS_SCALE_ROW, onClick = onClick)
             .padding(horizontal = AppSpace.s4, vertical = AppSpace.s3),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppSpace.s3)
     ) {
-        Box(
-            Modifier
-                .size(28.dp)
-                .clip(RoundedCornerShape(AppRadius.sm))
-                .background(AppTheme.colors.surfaceMuted),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(icon, style = AppText.labelChip)
-        }
+        IconBubble(icon, tint = tint, background = tint.copy(alpha = 0.14f), size = 40.dp)
         Column(Modifier.weight(1f)) {
-            Text(label, style = AppText.bodyLarge, color = MaterialTheme.colorScheme.onBackground)
+            Text(
+                label,
+                style = AppText.bodyLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Spacer(Modifier.height(2.dp))
-            Text(sub, style = AppText.bodySmall, color = AppTheme.colors.onBackgroundMuted)
+            Text(
+                sub,
+                style = AppText.bodySmall,
+                color = AppTheme.colors.onBackgroundMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
-        Text(
-            withLiraFallback(value),
-            style = AppText.metaMono,
-            color = if (valueColor == Color.Unspecified) AppTheme.colors.onBackgroundMuted else valueColor
+        if (value.isNotEmpty()) {
+            Text(
+                withLiraFallback(value),
+                style = AppText.labelChip,
+                color = if (valueColor == Color.Unspecified) AppTheme.colors.onBackgroundMuted else valueColor,
+                maxLines = 1
+            )
+        }
+        Icon(
+            Icons.Rounded.ChevronRight,
+            contentDescription = null,
+            tint = AppTheme.colors.onBackgroundMuted.copy(alpha = 0.6f),
+            modifier = Modifier.size(18.dp)
         )
     }
 }

@@ -1,5 +1,5 @@
 <resources>
-    <color name="background">#F6F4EF</color>
+    <color name="background">#F5F4F1</color>
     <color name="ic_launcher_background">#0E7C66</color>
 
     <!-- Widget renkleri: RemoteViews Compose token'larina erisemez, bu yuzden
@@ -10,7 +10,7 @@
     <color name="widget_border">#FFDAD5CA</color>    <!-- OutlineLight -->
     <color name="widget_ink">#FF11151C</color>       <!-- OnBackgroundLight -->
     <color name="widget_ink_muted">#FF5C6470</color> <!-- OnBackgroundMutedLight -->
-    <color name="widget_accent">#FF14B88F</color>    <!-- brandBright (iki temada da ayni) -->
+    <color name="widget_accent">#FF14B88F</color>    <!-- accent (iki temada da ayni) -->
 
     <!-- 4x2 widget: degisim rozeti ve Pro kilidi. -->
     <color name="widget_positive">#FF0E7C66</color>  <!-- refund (acik tema) -->

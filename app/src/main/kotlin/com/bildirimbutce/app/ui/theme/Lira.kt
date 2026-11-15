@@ -7,6 +7,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import com.bildirimbutce.parser.Money
 
 /**
  * Sistem fontunun aile adi. Compose tarafindaki [FontFamily.Default] de buna
@@ -77,3 +78,18 @@ private inline fun forEachLira(text: String, mark: (start: Int, end: Int) -> Uni
         index = text.indexOf(LIRA, index + LIRA.length)
     }
 }
+
+/**
+ * Tutarin ekranda yazilan hali: "₺1.240", "₺312,40", "−₺45".
+ *
+ * Simge onde. Kurus sifirsa yazilmaz ([trimZero]); sifir degilse her zaman iki
+ * hane - tutar hicbir yerde yuvarlanmaz, yalnizca ",00" atilir.
+ */
+fun lira(minor: Long, trimZero: Boolean = true): String {
+    val body = Money.format(kotlin.math.abs(minor)).let { if (trimZero) it.removeSuffix(",00") else it }
+    return (if (minor < 0) "−" else "") + LIRA + body
+}
+
+/** [lira] + ₺ yedegi; `Text`'e dogrudan verilebilir. */
+fun liraText(minor: Long, trimZero: Boolean = true): AnnotatedString =
+    withLiraFallback(lira(minor, trimZero))

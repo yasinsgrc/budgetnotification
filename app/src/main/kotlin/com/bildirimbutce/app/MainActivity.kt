@@ -1,8 +1,9 @@
 package com.bildirimbutce.app
 
-import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -14,46 +15,46 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import com.bildirimbutce.app.ui.nav.AppNavHost
 import com.bildirimbutce.app.ui.theme.BildirimButceTheme
+import com.bildirimbutce.app.ui.theme.ThemeMode
+import com.bildirimbutce.app.ui.theme.ThemeState
+import com.bildirimbutce.app.ui.theme.isAppInDarkTheme
+import com.bildirimbutce.app.util.Prefs
 
 class MainActivity : ComponentActivity() {
 
-    /**
-     * Widget'in istedigi hedef; tuketilince temizleniyor.
-     *
-     * Durum olarak tutulmasinin sebebi [onNewIntent]: uygulama zaten acikken
-     * widget'a dokunuldugunda yeni niyet buraya duser, `setContent` bir daha
-     * calismaz. `intent`'i dogrudan okusaydik ikinci dokunus hicbir sey yapmazdi.
-     */
-    private var pendingRoute by mutableStateOf<String?>(null)
-
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Tema tercihi ilk kareden once yukleniyor; sonra yuklenseydi koyu tema
+        // secmis kullanici her acilista bir an aydinlik ekran gorurdu.
+        ThemeState.mode = ThemeMode.from(Prefs(this).themeMode)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        pendingRoute = intent?.getStringExtra(EXTRA_ROUTE)
         setContent {
-            BildirimButceTheme {
+            val dark = isAppInDarkTheme()
+            // Sistem cubugu ikonlari UYGULAMANIN temasini izlemeli, cihazinkini
+            // degil: kullanici uygulamada elle tema sectiginde saat ve sarj
+            // gostergesi zeminle ayni renkte kalip kaybolurdu.
+            LaunchedEffect(dark) {
+                val style = if (dark) {
+                    SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+            BildirimButceTheme(darkTheme = dark) {
                 // [enableEdgeToEdge] icerigi sistem cubuklarinin ALTINA cizdiriyor.
-                // Hicbir ekran kendi basina inset okumadigi icin ana ekranin ust
-                // bari saat/sarj gostergesiyle ust uste biniyordu. Dolgu tek yerde
-                // duruyor - NavHost'un disinda - ki kural ekran basina
-                // kopyalanmasin: yeni bir hedef eklendiginde unutulacak bir adim
-                // olsaydi hata sessizce geri gelirdi.
+                // Dolgu tek yerde duruyor - NavHost'un disinda - ki kural ekran
+                // basina kopyalanmasin: yeni bir hedef eklendiginde unutulacak
+                // bir adim olsaydi hata sessizce geri gelirdi.
                 //
                 // Zemin dolgunun DISINDA: iceride olsaydi cubuklarin arkasi
-                // boyanmadan kalir ve XML'deki windowBackground gorunurdu - o renk
-                // yalnizca acik tema icin tanimli (`values/colors.xml`), koyu temada
-                // ekranin tepesinde acik bir serit birakirdi.
+                // boyanmadan kalir ve XML'deki windowBackground gorunurdu.
                 //
                 // Klavye (ime) bilerek disarida: buradaki is cubuk ortusmesi.
-                // `safeDrawing` secilseydi klavye acilinca tum graf yeniden
-                // olculurdu - elle giris ekranini bugunku davranisindan koparan,
-                // istenmemis bir degisiklik.
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -62,26 +63,10 @@ class MainActivity : ComponentActivity() {
                     AppNavHost(
                         modifier = Modifier.windowInsetsPadding(
                             WindowInsets.systemBars.union(WindowInsets.displayCutout)
-                        ),
-                        deepLinkRoute = pendingRoute,
-                        onDeepLinkHandled = { pendingRoute = null }
+                        )
                     )
                 }
             }
         }
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        pendingRoute = intent.getStringExtra(EXTRA_ROUTE)
-    }
-
-    companion object {
-        /**
-         * Acilista gidilecek rota. Bugun tek yazani kilitli 4x2 widget
-         * (`BudgetWidgets.openApp`), tek okuyani [AppNavHost].
-         */
-        const val EXTRA_ROUTE = "com.bildirimbutce.app.extra.ROUTE"
     }
 }

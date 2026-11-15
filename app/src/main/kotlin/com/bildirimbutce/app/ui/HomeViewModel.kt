@@ -5,9 +5,8 @@ import com.bildirimbutce.app.widget.BudgetWidgets
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.bildirimbutce.app.data.ExpenseRepository
-import com.bildirimbutce.app.data.StoredProAccess
 import com.bildirimbutce.app.data.db.ExpenseEntity
-import com.bildirimbutce.app.ui.pro.ProLimits
+import com.bildirimbutce.app.ui.budget.BudgetLimits
 import com.bildirimbutce.app.util.Prefs
 import com.bildirimbutce.parser.Category
 import com.bildirimbutce.parser.Ledger
@@ -17,7 +16,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -56,6 +54,12 @@ data class MonthChange(
 )
 
 data class HomeUiState(
+    /**
+     * Bu durumun ait oldugu ay. Ekran, ay degisince icerigi kaydirirken bunu
+     * anahtar aliyor: imlec degil veri degistiginde kayar, boylece yeni ayin
+     * basligi altinda bir an eski ayin rakamlari gorunmez.
+     */
+    val month: MonthCursor = MonthCursor(1970, 0),
     val expenses: List<ExpenseEntity> = emptyList(),
     val totalMinor: Long = 0,
     val byCategory: List<Pair<Category, Long>> = emptyList(),
@@ -107,6 +111,7 @@ internal fun List<ExpenseEntity>.toUiState(cursor: MonthCursor, now: Long): Home
     }.sumOf { it.signedMinor() }
 
     return HomeUiState(
+        month = cursor,
         expenses = rows,
         totalMinor = totalMinor,
         byCategory = grouped,
@@ -143,101 +148,83 @@ private fun monthChange(
 }
 
 /**
- * Bir onceki aya gecisin ucretsiz surumde kapali oldugu durum.
- *
- * [now] disaridan geliyor: ViewModel'in disinda durmasinin sebebi de bu -
- * sabit bir "simdi" verilmeden ay sinirini test etmenin yolu yok
- * ([toUiState] ile ayni gerekce). Uretimde her cagrida yeniden okunuyor, boylece
- * uygulama ay doneminde acik kalirsa pencere kendiliginden kayiyor.
- */
-internal fun MonthCursor.atHistoryLimit(now: MonthCursor, isPro: Boolean): Boolean =
-    !ProLimits.canOpen(previous(), now, isPro)
-
-/**
- * Bir onceki aya gecis denemesi. Sinir asiliyorsa imlec **yerinde kaliyor**;
- * ekran o durumda oku soluk cizip dokunusu paywall'a gonderiyor.
- */
-internal fun MonthCursor.steppedBack(now: MonthCursor, isPro: Boolean): MonthCursor {
-    val target = previous()
-    return if (ProLimits.canOpen(target, now, isPro)) target else this
-}
-
-/**
  * Iade negatif sayilir. `internal`: rapor ekrani da ayni kurali kullaniyor ve
  * kuralin iki kopyasi olsaydi biri degisip digeri kalabilirdi.
  */
 internal fun ExpenseEntity.signedMinor(): Long =
     if (kind == TxKind.REFUND.name) -amountMinor else amountMinor
 
+/**
+ * Ozet, Butce ve Hareketler ekranlarinin ortak ViewModel'i.
+ *
+ * Activity'ye bagli tek ornek: uc ekran ayni ayi ve ayni limitleri gosteriyor.
+ * Ekran basina ayri ornek olsaydi Butce'de degisen limit Ozet'e donuldugunde
+ * eski haliyle gorunurdu.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repository = ExpenseRepository(app)
-
-    /**
-     * Yetki bayrak olarak degil arayuz olarak okunuyor: satin alma yolu
-     * baglandiginda degisecek olan `StoredProAccess`, burasi degil.
-     */
     private val prefs = Prefs(app)
-    private val proAccess = StoredProAccess(prefs)
 
-    /** Aylik limit (kurus, 0 = yok). Ayarlardan donuste [refreshPro] ile tazelenir. */
-    private val _limitMinor = MutableStateFlow(prefs.monthlyLimitMinor)
-    val limitMinor: StateFlow<Long> = _limitMinor.asStateFlow()
+    private val _limits = MutableStateFlow(readLimits())
 
-    val isPro: StateFlow<Boolean> = proAccess.isPro
+    /** Aylik butce ve kategori limitleri. */
+    val limits: StateFlow<BudgetLimits> = _limits.asStateFlow()
 
+    /** Butce ve Hareketler ekranlarinda acik olan ay. */
     private val _cursor = MutableStateFlow(MonthCursor.now())
     val cursor: StateFlow<MonthCursor> = _cursor.asStateFlow()
 
     /**
-     * Ucretsiz surumde bir onceki aya artik gecilemedigi an.
-     *
-     * Baslangic degeri akistan beklenmiyor, ayni fonksiyonla pesin
-     * hesaplaniyor: `false` ile baslasaydi ok ilk karede acik gorunur, bir
-     * kare sonra solardi.
+     * Icinde bulunulan ay. Ozet her zaman buna bakar; ekran one geldiginde
+     * [refresh] ile yeniden okunur, boylece uygulama ay doneminde acik kalirsa
+     * Ozet eski ayda takilmaz.
      */
-    val atHistoryLimit: StateFlow<Boolean> =
-        combine(_cursor, isPro) { cursor, pro -> cursor.atHistoryLimit(MonthCursor.now(), pro) }
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5_000),
-                _cursor.value.atHistoryLimit(MonthCursor.now(), proAccess.isPro.value)
-            )
+    private val _thisMonth = MutableStateFlow(MonthCursor.now())
+    val thisMonth: StateFlow<MonthCursor> = _thisMonth.asStateFlow()
 
-    val state: StateFlow<HomeUiState> = _cursor
-        .flatMapLatest { cursor ->
+    val state: StateFlow<HomeUiState> = _cursor.monthState()
+
+    /** Icinde bulunulan ayin durumu (Ozet). */
+    val current: StateFlow<HomeUiState> = _thisMonth.monthState()
+
+    private fun StateFlow<MonthCursor>.monthState(): StateFlow<HomeUiState> =
+        flatMapLatest { cursor ->
             repository.observeMonths(cursor.year, cursor.month, HOME_MONTH_COUNT)
                 .map { rows -> rows.toUiState(cursor, System.currentTimeMillis()) }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
-    /**
-     * Ucretsiz surumde sinirin otesine gecmiyor.
-     *
-     * Sessizce durmasi yeterli degildi: ekran ayni kurali [atHistoryLimit]
-     * uzerinden okuyup oku soluk ciziyor ve dokunusu paywall'a gonderiyor.
-     * Aksi halde 9. maddede kaldirilan olu tiklamalardan birini geri koymus
-     * olurduk - dokunulan ama hicbir sey olmayan bir ok.
-     */
-    fun previousMonth() {
-        _cursor.value = _cursor.value.steppedBack(MonthCursor.now(), isPro.value)
+    fun previousMonth() { _cursor.value = _cursor.value.previous() }
+
+    /** Gelecek aylara gecilmez: orada gosterilecek bir harcama olamaz. */
+    fun nextMonth() {
+        if (_cursor.value.ordinal < MonthCursor.now().ordinal) _cursor.value = _cursor.value.next()
     }
 
-    fun nextMonth() { _cursor.value = _cursor.value.next() }
-
-    /**
-     * Yetkiyi kaynagindan tekrar okur; ekran her one ciktiginda cagriliyor.
-     *
-     * Satin alma uygulamanin disinda (Play Store'da) tamamlanir, bu yuzden
-     * donuste sorulmasi gerekiyor - izin durumunun `ON_RESUME`'da yeniden
-     * okunmasiyla ayni gerekce.
-     */
-    fun refreshPro() {
-        proAccess.refresh()
-        _limitMinor.value = prefs.monthlyLimitMinor
+    /** Ekran her one ciktiginda: ay ve limitler kaynagindan yeniden okunur. */
+    fun refresh() {
+        _thisMonth.value = MonthCursor.now()
+        _limits.value = readLimits()
         BudgetWidgets.refreshAll(getApplication())
     }
+
+    fun setMonthlyLimit(minor: Long) {
+        prefs.monthlyLimitMinor = minor
+        refresh()
+    }
+
+    fun setCategoryLimit(category: Category, minor: Long) {
+        prefs.setCategoryLimitMinor(category.name, minor)
+        refresh()
+    }
+
+    private fun readLimits() = BudgetLimits(
+        monthlyMinor = prefs.monthlyLimitMinor,
+        byCategory = Category.entries
+            .associateWith { prefs.categoryLimitMinor(it.name) }
+            .filterValues { it > 0 }
+    )
 
     fun setCategory(expense: ExpenseEntity, category: Category) = viewModelScope.launch {
         repository.correctCategory(expense, category)

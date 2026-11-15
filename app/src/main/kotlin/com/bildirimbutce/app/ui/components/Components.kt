@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.bildirimbutce.app.ui.motion.Motion
@@ -70,6 +71,15 @@ import com.bildirimbutce.parser.Money
 @Composable
 fun FitText(
     text: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier
+) = FitText(AnnotatedString(text), style, color, modifier)
+
+/** Bicimli metin (ust simgeli tutar) icin ayni kural. */
+@Composable
+fun FitText(
+    text: AnnotatedString,
     style: TextStyle,
     color: Color,
     modifier: Modifier = Modifier
@@ -104,68 +114,6 @@ fun budgetLevel(spentMinor: Long, limitMinor: Long): BudgetLevel = when {
     else -> BudgetLevel.OK
 }
 
-/**
- * Aylik limit cubugu. Doluluk ve renk yumusak gecer: yesil -> uyari -> asim.
- * Renk tek basina bilgi tasimaz; durum alttaki metinde de yazar.
- */
-@Composable
-fun BudgetBar(spentMinor: Long, limitMinor: Long, modifier: Modifier = Modifier) {
-    val level = budgetLevel(spentMinor, limitMinor)
-    val ratio = (spentMinor.coerceAtLeast(0).toFloat() / limitMinor).coerceIn(0f, 1f)
-    val still = reduceMotion()
-    val fill by animateFloatAsState(
-        targetValue = ratio,
-        animationSpec = tween(if (still) 0 else Motion.SLOW, easing = Motion.Emphasized),
-        label = "budgetFill"
-    )
-    val color by animateColorAsState(
-        targetValue = when (level) {
-            BudgetLevel.OK -> AppTheme.colors.brandBright
-            BudgetLevel.NEAR -> AppTheme.colors.warningBright
-            BudgetLevel.OVER -> AppTheme.colors.danger
-        },
-        animationSpec = tween(if (still) 0 else Motion.SLOW),
-        label = "budgetColor"
-    )
-    val status = when (level) {
-        BudgetLevel.OVER -> "${Money.format(spentMinor - limitMinor)} $LIRA aşıldı"
-        BudgetLevel.NEAR -> "limite yaklaştın · ${Money.format(limitMinor - spentMinor)} $LIRA kaldı"
-        BudgetLevel.OK -> "${Money.format(limitMinor - spentMinor)} $LIRA kaldı"
-    }
-
-    Column(modifier.semantics(mergeDescendants = true) {}) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(AppSpace.s2)
-                .clip(RoundedCornerShape(AppRadius.xs))
-                .background(AppTheme.colors.surfaceMuted)
-        ) {
-            Box(
-                Modifier
-                    .fillMaxWidth(fill)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(AppRadius.xs))
-                    .background(color)
-            )
-        }
-        Spacer(Modifier.height(AppSpace.s2))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppSpace.s2)) {
-            Text(
-                withLiraFallback(status),
-                style = AppText.metaMono,
-                color = if (level == BudgetLevel.OK) AppTheme.colors.onBackgroundMuted else color,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                withLiraFallback("limit ${Money.format(limitMinor)} $LIRA"),
-                style = AppText.metaMono,
-                color = AppTheme.colors.onBackgroundMuted
-            )
-        }
-    }
-}
-
 // ---- "Eklendi" rozeti ------------------------------------------------------
 
 /** Yeni harcama yakalandiginda ustten yaylanarak inen kisa onay. */
@@ -190,10 +138,10 @@ fun AddedPill(visible: Boolean, modifier: Modifier = Modifier) {
                 Modifier
                     .size(22.dp)
                     .clip(CircleShape)
-                    .background(AppTheme.colors.brandBright),
+                    .background(AppTheme.colors.accent),
                 contentAlignment = Alignment.Center
             ) {
-                Text("✓", style = AppText.labelChip, color = Color(0xFF042219))
+                Text("✓", style = AppText.labelChip, color = AppTheme.colors.onAccent)
             }
             Text("Harcama eklendi", style = AppText.labelChip, color = MaterialTheme.colorScheme.inverseOnSurface)
         }
@@ -210,7 +158,7 @@ fun AddedPill(visible: Boolean, modifier: Modifier = Modifier) {
  */
 @Composable
 fun EmptyIllustration(modifier: Modifier = Modifier, muted: Boolean = false) {
-    val accent = if (muted) AppTheme.colors.warningBright else AppTheme.colors.brandBright
+    val accent = if (muted) AppTheme.colors.warningBright else AppTheme.colors.accent
     val surface = MaterialTheme.colorScheme.surface
     val outline = MaterialTheme.colorScheme.outline
     val ink = MaterialTheme.colorScheme.onBackground
@@ -253,8 +201,14 @@ fun EmptyIllustration(modifier: Modifier = Modifier, muted: Boolean = false) {
         drawRoundRect(
             accent.copy(alpha = 0.2f), origin + Offset(10 * u, 10 * u), Size(15 * u, 15 * u), CornerRadius(4.5f * u)
         )
-        bar(ink.copy(alpha = 0.24f), 32f, 11f, 36f, 5f, origin)
-        bar(ink.copy(alpha = 0.12f), 32f, 20f, 24f, 4f, origin)
+        // Kartin yuzu: iki goz ve bir gulumseme. Bos ekran sevimli dursun.
+        drawCircle(ink.copy(alpha = 0.7f), radius = 2.6f * u, center = origin + Offset(44 * u, 15 * u))
+        drawCircle(ink.copy(alpha = 0.7f), radius = 2.6f * u, center = origin + Offset(60 * u, 15 * u))
+        drawArc(
+            ink.copy(alpha = 0.7f), 20f, 140f, false,
+            topLeft = origin + Offset(45 * u, 13 * u), size = Size(14 * u, 12 * u),
+            style = Stroke(2.2f * u, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        )
         bar(accent, 10f, 35f, 40f, 7f, origin)
         bar(ink.copy(alpha = 0.12f), 56f, 36.5f, 18f, 4f, origin)
 

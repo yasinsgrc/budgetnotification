@@ -125,7 +125,7 @@ private fun SourceRowItem(row: SourceRow, onChange: (Boolean) -> Unit) {
                 .size(30.dp)
                 .clip(RoundedCornerShape(AppRadius.sm))
                 .background(
-                    if (row.enabled) AppTheme.colors.brandBright.copy(alpha = 0.16f)
+                    if (row.enabled) AppTheme.colors.accent.copy(alpha = 0.16f)
                     else AppTheme.colors.surfaceMuted
                 ),
             contentAlignment = Alignment.Center
@@ -133,7 +133,7 @@ private fun SourceRowItem(row: SourceRow, onChange: (Boolean) -> Unit) {
             Text(
                 row.source.label.take(1).uppercase(Locale("tr", "TR")),
                 style = AppText.metaMono,
-                color = if (row.enabled) AppTheme.colors.brandBright else AppTheme.colors.onBackgroundMuted
+                color = if (row.enabled) AppTheme.colors.accent else AppTheme.colors.onBackgroundMuted
             )
         }
         Column(Modifier.weight(1f)) {
@@ -153,7 +153,7 @@ private fun SourceRowItem(row: SourceRow, onChange: (Boolean) -> Unit) {
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = MaterialTheme.colorScheme.background,
-                checkedTrackColor = AppTheme.colors.brandBright,
+                checkedTrackColor = AppTheme.colors.accent,
                 uncheckedThumbColor = AppTheme.colors.onBackgroundMuted,
                 uncheckedTrackColor = AppTheme.colors.surfaceMuted
             )
