@@ -60,6 +60,7 @@ import com.bildirimbutce.app.ui.budget.ThemeButton
 import com.bildirimbutce.app.ui.components.AddedPill
 import com.bildirimbutce.app.ui.components.AmountSheet
 import com.bildirimbutce.app.ui.components.Badge
+import com.bildirimbutce.app.ui.components.CircleIconButton
 import com.bildirimbutce.app.ui.components.BudgetLevel
 import com.bildirimbutce.app.ui.components.CardShape
 import com.bildirimbutce.app.ui.components.EmptyBlock
@@ -127,11 +128,9 @@ fun SummaryScreen(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                // Menu + yuzen "+" butonu: liste sonuna kaydirildiginda son
-                // satirin tutari butonun altinda kalmasin.
-                .padding(bottom = AppSpace.navClearance + 64.dp)
+                .padding(bottom = AppSpace.navClearance)
         ) {
-            Header()
+            Header(onAdd = onAddExpense)
             Column(
                 Modifier.padding(horizontal = AppSpace.screen),
                 verticalArrangement = Arrangement.spacedBy(AppSpace.s4)
@@ -151,13 +150,6 @@ fun SummaryScreen(
                 )
             }
         }
-
-        AddButton(
-            onClick = onAddExpense,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = AppSpace.screen, bottom = AppSpace.navClearance - AppSpace.s2)
-        )
 
         AddedPill(
             visible = showAdded,
@@ -179,7 +171,7 @@ fun SummaryScreen(
 }
 
 @Composable
-private fun Header() {
+private fun Header(onAdd: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -204,6 +196,8 @@ private fun Header() {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        // Elle ekleme ustte durur: yuzen buton satir tutarlarinin ustune biniyordu.
+        CircleIconButton(Icons.Rounded.Add, "Elle harcama ekle", onClick = onAdd)
         ThemeButton()
     }
 }
@@ -504,21 +498,6 @@ private fun PermissionCard(onGrant: () -> Unit) {
         ) {
             Text("İzin ver", style = AppText.labelChip, color = MaterialTheme.colorScheme.background, maxLines = 1)
         }
-    }
-}
-
-/** Elle harcama ekleme: menunun hemen ustunde yuzen yuvarlak buton. */
-@Composable
-private fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .size(56.dp)
-            .softCard(RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.onBackground, elevation = 14.dp)
-            .pressClick(haptic = true, onClick = onClick)
-            .semantics { contentDescription = "Elle harcama ekle" },
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(Icons.Rounded.Add, contentDescription = null, tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(26.dp))
     }
 }
 
