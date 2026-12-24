@@ -74,7 +74,9 @@ data class HomeUiState(
      * olmasi ile karsilastirmanin yapilabilmis olmasi ayri seyler.
      */
     val previousTotalMinor: Long = 0,
-    val change: MonthChange? = null
+    val change: MonthChange? = null,
+    /** TL disi net harcamalar, birim basina. [totalMinor] ve kategorilere dahil degil. */
+    val foreignTotals: List<Pair<String, Long>> = emptyList()
 )
 
 /**
@@ -95,18 +97,19 @@ data class HomeUiState(
  */
 internal fun List<ExpenseEntity>.toUiState(cursor: MonthCursor, now: Long): HomeUiState {
     val rows = filter { MonthCursor.of(it.occurredAt) == cursor }
-    val grouped = rows.groupBy { Category.from(it.category) }
+    val (lira, foreign) = rows.partition { it.isHomeCurrency }
+    val grouped = lira.groupBy { Category.from(it.category) }
         .map { (category, items) -> category to items.sumOf { it.signedMinor() } }
         .filter { it.second > 0 }
         .sortedByDescending { it.second }
     val manual = rows.filter { it.sourceApp == Ledger.MANUAL_SOURCE }
 
-    val totalMinor = rows.sumOf { it.signedMinor() }
+    val totalMinor = lira.sumOf { it.signedMinor() }
     val previous = cursor.previous()
     // Acik ay bitmediyse onceki aydan da yalnizca ayni gune kadari sayiliyor.
     val comparedDays = if (MonthCursor.of(now) == cursor) MonthCursor.dayOf(now) else null
     val previousTotalMinor = filter { row ->
-        MonthCursor.of(row.occurredAt) == previous &&
+        row.isHomeCurrency && MonthCursor.of(row.occurredAt) == previous &&
             (comparedDays == null || MonthCursor.dayOf(row.occurredAt) <= comparedDays)
     }.sumOf { it.signedMinor() }
 
@@ -116,9 +119,13 @@ internal fun List<ExpenseEntity>.toUiState(cursor: MonthCursor, now: Long): Home
         totalMinor = totalMinor,
         byCategory = grouped,
         manualExpenses = manual,
-        manualTotalMinor = manual.sumOf { it.signedMinor() },
+        manualTotalMinor = manual.filter { it.isHomeCurrency }.sumOf { it.signedMinor() },
         previousTotalMinor = previousTotalMinor,
-        change = monthChange(totalMinor, previousTotalMinor, previous, comparedDays)
+        change = monthChange(totalMinor, previousTotalMinor, previous, comparedDays),
+        foreignTotals = foreign.groupBy { it.currency }
+            .map { (currency, items) -> currency to items.sumOf { it.signedMinor() } }
+            .filter { it.second != 0L }
+            .sortedBy { it.first }
     )
 }
 
@@ -153,6 +160,9 @@ private fun monthChange(
  */
 internal fun ExpenseEntity.signedMinor(): Long =
     if (kind == TxKind.REFUND.name) -amountMinor else amountMinor
+
+/** Farkli para birimleri toplanamaz: 9,99 USD, 9,99 TL degildir. Her toplam once buna bakar. */
+internal val ExpenseEntity.isHomeCurrency: Boolean get() = currency == Ledger.HOME_CURRENCY
 
 /**
  * Ozet, Butce ve Hareketler ekranlarinin ortak ViewModel'i.

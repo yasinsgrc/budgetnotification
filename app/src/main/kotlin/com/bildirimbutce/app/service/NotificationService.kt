@@ -54,27 +54,27 @@ class NotificationService : NotificationListenerService() {
         // duruyor: ekran ile servis ayni cevabi vermek zorunda.
         if (!SourceSelection.listensTo(prefs.enabledSources, pkg)) return
 
-        val text = notification.extractText().ifBlank { return }
+        val extras = notification.notification?.extras ?: return
+        // getString degil: bicimli (Spannable) baslikta null donerdi.
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+        val body = NotificationText.body(
+            body = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
+            bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
+        )
+        if (body.isBlank() && title.isNullOrBlank()) return
 
         scope.launch {
-            when (val result = parser.parse(text)) {
+            when (val result = if (body.isBlank()) parser.parse(title.orEmpty()) else parser.parse(title, body)) {
                 is ParseResult.Match -> {
-                    val added = repository.record(result.transaction, pkg, postedAt)
-                    if (added) BudgetWidgets.refreshAll(applicationContext)
+                    // Yeni kayit acilmasa da var olan kaydin isyeri/kategorisi
+                    // tamamlanmis olabilir; widget her durumda yenilenir.
+                    repository.record(result.transaction, pkg, postedAt)
+                    BudgetWidgets.refreshAll(applicationContext)
                 }
                 is ParseResult.Ignored -> Log.d(TAG, "Atlandi: ${result.reason}")
                 ParseResult.NoMatch -> Log.d(TAG, "Eslesme yok ($pkg)")
             }
         }
-    }
-
-    private fun StatusBarNotification.extractText(): String {
-        val extras = notification.extras
-        return NotificationText.compose(
-            title = extras.getString(Notification.EXTRA_TITLE),
-            body = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
-            bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
-        )
     }
 
     private companion object {
@@ -83,10 +83,10 @@ class NotificationService : NotificationListenerService() {
 }
 
 /**
- * Bildirim alanlarindan ayristirilacak metni kurar.
+ * Bildirim alanlarindan ayristirilacak govdeyi secer.
  *
  * Banka bildirimleri uzun oldugu icin govde sikca kisaltilir; bigText
- * mevcutsa tercih edilir, yoksa baslik + govde birlestirilir. Kisaltilmis
+ * mevcutsa tercih edilir. Baslik burada eklenmez, ayristiriciya ayri gider. Kisaltilmis
  * govdeyi kullanmak "245,90 TL"yi "245,9..." haline getirip ayristirmayi
  * sessizce bozar - bu yuzden kural ayri ve test altinda.
  *
@@ -95,10 +95,6 @@ class NotificationService : NotificationListenerService() {
  */
 internal object NotificationText {
 
-    fun compose(title: String?, body: String?, bigText: String?): String {
-        val main = bigText?.takeIf { it.isNotBlank() } ?: body.orEmpty()
-        return listOfNotNull(title?.takeIf { it.isNotBlank() }, main.takeIf { it.isNotBlank() })
-            .joinToString(" ")
-            .trim()
-    }
+    fun body(body: String?, bigText: String?): String =
+        (bigText?.takeIf { it.isNotBlank() } ?: body.orEmpty()).trim()
 }

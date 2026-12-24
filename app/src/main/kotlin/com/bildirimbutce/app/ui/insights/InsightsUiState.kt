@@ -7,6 +7,7 @@ import com.bildirimbutce.app.ui.budget.percentOf
 import com.bildirimbutce.app.ui.report.MerchantRow
 import com.bildirimbutce.app.ui.report.WeekdayPeak
 import com.bildirimbutce.app.ui.report.toReportState
+import com.bildirimbutce.app.ui.isHomeCurrency
 import com.bildirimbutce.app.ui.signedMinor
 import com.bildirimbutce.app.ui.toUiState
 import com.bildirimbutce.parser.Category
@@ -68,7 +69,9 @@ internal fun List<ExpenseEntity>.toInsightsState(now: Long): InsightsUiState {
     val cursor = MonthCursor.of(now)
     val home = toUiState(cursor, now)
     val report = toReportState(cursor, now)
-    val monthRows = home.expenses
+    // Grafikler TL ekseninde; doviz satirlari toplamlarda oldugu gibi burada da yok.
+    val lira = filter { it.isHomeCurrency }
+    val monthRows = home.expenses.filter { it.isHomeCurrency }
     val top = home.byCategory.firstOrNull()
     val gross = home.byCategory.sumOf { it.second }
 
@@ -79,9 +82,9 @@ internal fun List<ExpenseEntity>.toInsightsState(now: Long): InsightsUiState {
         savedMinor = if (home.previousTotalMinor > 0) home.previousTotalMinor - home.totalMinor else null,
         sparkline = monthRows.cumulativeByDay(MonthCursor.dayOf(now)),
         bars = mapOf(
-            InsightRange.WEEK to weekBars(now),
+            InsightRange.WEEK to lira.weekBars(now),
             InsightRange.MONTH to monthRows.monthBars(cursor),
-            InsightRange.YEAR to yearBars(cursor)
+            InsightRange.YEAR to lira.yearBars(cursor)
         ),
         topCategory = top?.first,
         topCategoryMinor = top?.second ?: 0,

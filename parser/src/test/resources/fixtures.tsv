@@ -171,3 +171,20 @@ Toplantı hatırlatması: 15.08.2026 saat 10:00.	NONE	-	-	SYNTHETIC
 SOK MARKETLER mağazamız yeni adresinde hizmetinizde.	NONE	-	-	SYNTHETIC
 Parolanız başarıyla güncellendi.	NONE	-	-	SYNTHETIC
 Yeni bir cihazdan giriş yapıldı. Siz değilseniz bizi arayın.	NONE	-	-	SYNTHETIC
+Garanti BBVA: 4455 kartiniz ile MIGROS isyerinde 8,99 TL tutarinda harcama yapilmistir. Kullanilabilir limitiniz 12.000,00 TL	EXPENSE	899	Migros	SYNTHETIC
+Garanti BBVA: 4455 kartiniz ile MIGROS TICARET A.S. isyerinde 12,50 TL tutarinda harcama yapilmistir. Kullanilabilir limitiniz 12.000,00 TL	EXPENSE	1250	Migros Ticaret A.S	SYNTHETIC
+Garanti BBVA: 5678 kartiniz ile A101 YENI MAGAZACILIK isyerinde 45,00 TL tutarinda harcama yapilmistir. Kullanilabilir limitiniz 12.000,00 TL	EXPENSE	4500	A101 Yeni Magazacilik	SYNTHETIC
+Kartınızla SOK MARKETLER işyerinde 89,90 TL harcama yapılmıştır. Kullanılabilir bakiyeniz 3.450,75 TL'dir.	EXPENSE	8990	Sok Marketler	SYNTHETIC
+Kartınızla GETIR PERAKENDE işyerinde 129,45 TL harcama yapılmıştır. Kullanılabilir bakiyeniz 3.450,75 TL'dir.	EXPENSE	12945	Getir Perakende	SYNTHETIC
+Kartınızla STARBUCKS işyerinde 175,00 TL harcama yapılmıştır. Kullanılabilir bakiyeniz 3.450,75 TL'dir.	EXPENSE	17500	Starbucks	SYNTHETIC
+Kullanılabilir limitiniz: 8.500 TL. Kartınızla YEMEKSEPETI mağazasında 245,90 TL tutarında ödeme yapılmıştır.	EXPENSE	24590	Yemeksepeti	SYNTHETIC
+Kullanılabilir limitiniz: 8.500 TL. Kartınızla SHELL PETROL mağazasında 349,99 TL tutarında ödeme yapılmıştır.	EXPENSE	34999	Shell Petrol	SYNTHETIC
+Kullanılabilir limitiniz: 8.500 TL. Kartınızla OPET AKARYAKIT mağazasında 450,00 TL tutarında ödeme yapılmıştır.	EXPENSE	45000	Opet Akaryakit	SYNTHETIC
+Sayın müşterimiz, 1234 nolu kartınızla HEPSIBURADA'da 675,50 TL tutarında işlem gerçekleşti. Kalan limitiniz 950,00 TL.	EXPENSE	67550	Hepsiburada	SYNTHETIC
+Sayın müşterimiz, 9012 nolu kartınızla LC WAIKIKI'da 999,00 TL tutarında işlem gerçekleşti. Kalan limitiniz 950,00 TL.	EXPENSE	99900	LC Waikiki	SYNTHETIC
+Sayın müşterimiz, 9012 nolu kartınızla MEDIAMARKT'da 1.249,00 TL tutarında işlem gerçekleşti. Kalan limitiniz 950,00 TL.	EXPENSE	124900	Mediamarkt	SYNTHETIC
+Kredi kartınıza 175,00 TL ödeme yapılmıştır. Kullanılabilir limitiniz 10.000,00 TL.	IGNORE	-	-	SYNTHETIC
+Hesabınıza 245,90 TL ödeme yapılmıştır. Güncel bakiyeniz 5.000,00 TL.	IGNORE	-	-	SYNTHETIC
+Limitiniz yetersiz olduğu için 349,99 TL tutarındaki harcama gerçekleştirilemedi.	IGNORE	-	-	SYNTHETIC
+BIM işyerinde 450,00 TL tutarındaki işleminiz bakiyeniz yetmediği için gerçekleşmedi.	IGNORE	-	-	SYNTHETIC
+Limitinizi yükseltmek için bu ay 675,50 TL harcama yapmanız yeterli.	IGNORE	-	-	SYNTHETIC

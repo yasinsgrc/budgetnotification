@@ -124,6 +124,24 @@ class NotificationFlowTest {
         assertEquals(24_590L - 4_500L, total)
     }
 
+    @Test
+    fun `limit cumlesi tasiyan harcama kaydediliyor`() = runBlocking {
+        assertTrue(handle("$HARCAMA Kullanilabilir limitiniz 12.000,00 TL", bucketStart))
+
+        assertEquals("limit degil harcama tutari", 24_590L, rows().single().amountMinor)
+    }
+
+    @Test
+    fun `ayni harcama SMS ve banka uygulamasindan gelince tek kayit kaliyor`() = runBlocking {
+        val sms = parser().parse("GARANTI", "Kartinizla MIGROS isyerinde 245,90 TL harcama yapilmistir.")
+        val app = parser().parse("Garanti BBVA", HARCAMA)
+
+        assertTrue(repository.record((sms as ParseResult.Match).transaction, "com.android.mms", bucketStart))
+        assertFalse(repository.record((app as ParseResult.Match).transaction, GARANTI, bucketStart + 20_000))
+
+        assertEquals(1, rows().size)
+    }
+
     /** Servisteki sirayi tekrarlar: ayristir, esleserse kaydet. */
     private suspend fun handle(text: String, postedAt: Long): Boolean =
         when (val result = parser().parse(text)) {
@@ -155,8 +173,7 @@ class NotificationTextTest {
 
     @Test
     fun `bigText varsa kisaltilmis govde yerine o kullaniliyor`() {
-        val text = NotificationText.compose(
-            title = "Garanti BBVA",
+        val text = NotificationText.body(
             body = "1234 kartiniz ile MIGROS isyerinde 245,9...",
             bigText = "1234 kartiniz ile MIGROS isyerinde 245,90 TL tutarinda harcama yapilmistir."
         )
@@ -166,46 +183,14 @@ class NotificationTextTest {
     }
 
     @Test
-    fun `bigText yoksa govde kullaniliyor`() {
-        val text = NotificationText.compose(
-            title = "Garanti BBVA",
-            body = "MIGROS 245,90 TL",
-            bigText = null
-        )
-
-        assertEquals("Garanti BBVA MIGROS 245,90 TL", text)
-    }
-
-    @Test
-    fun `bos bigText govdenin onune gecmiyor`() {
-        val text = NotificationText.compose(
-            title = null,
-            body = "MIGROS 245,90 TL",
-            bigText = "   "
-        )
-
-        assertEquals("MIGROS 245,90 TL", text)
-    }
-
-    @Test
-    fun `baslik govdenin onune ekleniyor`() {
-        assertEquals(
-            "Garanti BBVA MIGROS 245,90 TL",
-            NotificationText.compose("Garanti BBVA", "MIGROS 245,90 TL", null)
-        )
-    }
-
-    @Test
-    fun `baslik yoksa bosluk birakilmiyor`() {
-        assertEquals(
-            "MIGROS 245,90 TL",
-            NotificationText.compose(null, "MIGROS 245,90 TL", null)
-        )
+    fun `bigText yoksa ya da bossa govde kullaniliyor`() {
+        assertEquals("MIGROS 245,90 TL", NotificationText.body("MIGROS 245,90 TL", null))
+        assertEquals("MIGROS 245,90 TL", NotificationText.body("MIGROS 245,90 TL", "   "))
     }
 
     @Test
     fun `tum alanlar bossa bos metin doner`() {
-        assertEquals("", NotificationText.compose(null, null, null))
-        assertEquals("", NotificationText.compose("  ", "", "   "))
+        assertEquals("", NotificationText.body(null, null))
+        assertEquals("", NotificationText.body("", "   "))
     }
 }

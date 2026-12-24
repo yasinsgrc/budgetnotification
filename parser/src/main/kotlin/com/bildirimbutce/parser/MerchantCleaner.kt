@@ -16,6 +16,8 @@ object MerchantCleaner {
     private const val MAX_PREFIX_PASSES = 6
 
     private val PREFIXES = listOf(
+        // Banka adi ya da gonderen "kartinizla"dan once gelebilir; isyeri hep sonrasindadir.
+        Regex("""(?iu)^.*(?:^|\s)kart[ıi]n[ıi]z(?:la|dan|\s+ile)\s+"""),
         Regex("""(?iu)^(?:sayın|sayin|sn\.?|değerli)\s+(?:müşterimiz|musterimiz)?,?\s*"""),
         Regex("""(?iu)^\d{4}\s+"""),
         Regex("""(?iu)^(?:nolu|no'?lu)\s+"""),

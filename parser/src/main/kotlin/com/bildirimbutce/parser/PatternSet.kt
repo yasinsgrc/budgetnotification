@@ -22,7 +22,18 @@ data class PatternSet(
      */
     val sourceLabels: Map<String, String> = emptyMap(),
     val brandTokens: Set<String> = emptySet(),
+    /** Bunlardan biri gecerse bildirim kesin olarak islem degildir (OTP, iptal, kampanya). */
     val ignore: List<String> = emptyList(),
+    /**
+     * Bakiye / limit bilgisi. Tek basina gelirse islem degildir; ama bankalar
+     * bu cumleyi gercek harcama bildirimlerinin sonuna da ekler. O yuzden
+     * [ignore]'dan ayri: metinde tamamlanmis bir islem varsa engellemez.
+     */
+    val infoIgnore: List<String> = emptyList(),
+    /** Ayristirmadan once metinden cikarilan parcalar ("limitiniz 12.000,00 TL"). */
+    val strip: List<String> = emptyList(),
+    /** Islemin gerceklestigini soyleyen ifadeler; yalnizca [infoIgnore] eslesince aranir. */
+    val completed: List<String> = emptyList(),
     val patterns: List<BankPattern> = emptyList()
 ) {
     companion object {
@@ -37,6 +48,9 @@ data class PatternSet(
                 sourceLabels = root["sourceLabels"].stringMap(),
                 brandTokens = root["brandTokens"].stringList().toSet(),
                 ignore = root["ignore"].stringList(),
+                infoIgnore = root["infoIgnore"].stringList(),
+                strip = root["strip"].stringList(),
+                completed = root["completed"].stringList(),
                 patterns = root["patterns"].list().map { item ->
                     val f = item.obj()
                     BankPattern(

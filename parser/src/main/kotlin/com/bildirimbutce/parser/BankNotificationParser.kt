@@ -10,6 +10,9 @@ package com.bildirimbutce.parser
 class BankNotificationParser(patternSet: PatternSet) {
 
     private val ignoreRegex: List<Regex> = patternSet.ignore.map { Regex(it) }
+    private val infoRegex: List<Regex> = patternSet.infoIgnore.map { Regex(it) }
+    private val stripRegex: List<Regex> = patternSet.strip.map { Regex(expand(it, patternSet.macros)) }
+    private val completedRegex: List<Regex> = patternSet.completed.map { Regex(it) }
 
     private val compiled: List<Pair<BankPattern, Regex>> = patternSet.patterns
         .sortedBy { it.priority }
@@ -28,6 +31,20 @@ class BankNotificationParser(patternSet: PatternSet) {
     fun isKnownSource(packageName: String): Boolean =
         sources.isEmpty() || packageName in sources
 
+    /**
+     * Baslikli bildirim. Baslik SMS'te gonderenin adi ya da numarasidir;
+     * govdeye yapistirilirsa isyeri adina karisir ("555-1002 ... Netflix").
+     * Bu yuzden islem govdeden okunur. Baslik iki yerde ise yarar: "Onay kodu"
+     * gibi bir baslik bildirimi eler, govde tek basina yetmezse tamamlar.
+     */
+    fun parse(title: String?, body: String): ParseResult {
+        if (title.isNullOrBlank()) return parse(body)
+        val combined = parse("$title $body")
+        if (combined is ParseResult.Ignored) return combined
+        val alone = parse(body)
+        return if (alone is ParseResult.NoMatch) combined else alone
+    }
+
     fun parse(text: String): ParseResult {
         val normalized = normalize(text)
         if (normalized.isBlank()) return ParseResult.NoMatch
@@ -36,8 +53,15 @@ class BankNotificationParser(patternSet: PatternSet) {
             if (r.containsMatchIn(normalized)) return ParseResult.Ignored("ignore[$i]")
         }
 
+        // Limit/bakiye cumlesi harcamayi golgelemesin, tutari da harcama sanilmasin.
+        val body = normalize(stripRegex.fold(normalized) { acc, r -> r.replace(acc, " ") })
+        val info = infoRegex.indexOfFirst { it.containsMatchIn(normalized) }
+        if (info >= 0 && completedRegex.none { it.containsMatchIn(body) }) {
+            return ParseResult.Ignored("info[$info]")
+        }
+
         for ((pattern, regex) in compiled) {
-            val m = regex.find(normalized) ?: continue
+            val m = regex.find(body) ?: continue
             val amountMinor = Money.toMinor(group(m, "amount") ?: continue) ?: continue
             val currency = (group(m, "currency") ?: "TL").normalizeCurrency()
             val merchant = MerchantCleaner.clean(group(m, "merchant"), brandTokens)
@@ -54,7 +78,7 @@ class BankNotificationParser(patternSet: PatternSet) {
                 )
             )
         }
-        return ParseResult.NoMatch
+        return if (info >= 0) ParseResult.Ignored("info[$info]") else ParseResult.NoMatch
     }
 
     /** Fallback desenlerinde "merchant" grubu hic tanimli olmayabilir. */

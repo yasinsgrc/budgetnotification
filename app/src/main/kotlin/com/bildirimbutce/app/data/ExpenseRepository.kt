@@ -8,8 +8,11 @@ import com.bildirimbutce.parser.Categorizer
 import com.bildirimbutce.parser.Category
 import com.bildirimbutce.parser.Ledger
 import com.bildirimbutce.parser.ParsedTransaction
+import com.bildirimbutce.parser.TxFingerprint
 import com.bildirimbutce.parser.TxKind
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.Locale
 import java.util.UUID
 
@@ -41,19 +44,23 @@ class ExpenseRepository internal constructor(db: AppDatabase) {
 
     suspend fun monthTotalMinor(year: Int, month: Int): Long {
         val (from, to) = Ledger.monthRange(year, month)
-        return expenses.getBetween(from, to).sumOf { it.signedAmount() }
+        return expenses.getBetween(from, to)
+            .filter { it.currency == Ledger.HOME_CURRENCY }
+            .sumOf { it.signedAmount() }
     }
 
     /**
      * Ayristirilmis bildirimi kaydeder. Ayni bildirim tekrar gelirse
-     * sourceKey catismasi nedeniyle sessizce yok sayilir.
+     * sourceKey catismasi nedeniyle sessizce yok sayilir. Ayni harcama hem
+     * SMS hem banka uygulamasindan gelirse de tek kayit kalir
+     * ([Ledger.isDuplicate]); ilk kayitta isyeri okunamadiysa ikincisinden alinir.
      * @return eklendiyse true
      */
     suspend fun record(
         tx: ParsedTransaction,
         sourceApp: String,
         postedAt: Long
-    ): Boolean {
+    ): Boolean = recordLock.withLock {
         // Is mantigi saf cekirdekte (:parser) - burada yalnizca Room'a cevriliyor.
         val entry = Ledger.entryFor(tx, sourceApp, postedAt, resolveCategory(tx.merchant))
         val entity = ExpenseEntity(
@@ -69,8 +76,33 @@ class ExpenseRepository internal constructor(db: AppDatabase) {
             rawText = entry.rawText,
             sourceKey = entry.sourceKey
         )
-        return expenses.insert(entity) != -1L
+        val twin = findDuplicate(entity)
+        if (twin != null) {
+            if (twin.merchant == null && entity.merchant != null && !twin.userEdited) {
+                expenses.update(twin.copy(merchant = entity.merchant, category = entity.category))
+            }
+            false
+        } else {
+            expenses.insert(entity) != -1L
+        }
     }
+
+    private suspend fun findDuplicate(entity: ExpenseEntity): ExpenseEntity? {
+        val window = Ledger.CROSS_SOURCE_WINDOW_MILLIS
+        val fingerprint = entity.fingerprint()
+        return expenses.getBetween(entity.occurredAt - window, entity.occurredAt + window)
+            .firstOrNull { Ledger.isDuplicate(it.fingerprint(), fingerprint) }
+    }
+
+    private fun ExpenseEntity.fingerprint() = TxFingerprint(
+        amountMinor = amountMinor,
+        currency = currency,
+        kind = if (kind == TxKind.REFUND.name) TxKind.REFUND else TxKind.EXPENSE,
+        merchant = merchant,
+        occurredAt = occurredAt,
+        sourceApp = sourceApp,
+        rawText = rawText
+    )
 
     /**
      * Elle girilen harcamayi kaydeder.
@@ -176,4 +208,12 @@ class ExpenseRepository internal constructor(db: AppDatabase) {
 
     private fun ExpenseEntity.signedAmount(): Long =
         Ledger.signedMinor(TxKind.valueOf(kind), amountMinor)
+
+    private companion object {
+        /**
+         * SMS ve banka bildirimi ayni anda, ayri coroutine'lerde gelebilir.
+         * "Var mi bak, yoksa ekle" arasina digeri girmesin diye surec genelinde tek kilit.
+         */
+        val recordLock = Mutex()
+    }
 }

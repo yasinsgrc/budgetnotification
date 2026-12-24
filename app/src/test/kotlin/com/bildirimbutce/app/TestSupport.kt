@@ -66,10 +66,11 @@ internal fun expenseEntity(
     sourceKey: String = "key-$merchant-$occurredAt-$amountMinor-${kind.name}",
     userEdited: Boolean = false,
     /** Elle girilenler [Ledger.MANUAL_SOURCE] tasir; ekranlar listeyi buna gore ayirir. */
-    sourceApp: String = "test.app"
+    sourceApp: String = "test.app",
+    currency: String = "TL"
 ) = ExpenseEntity(
     amountMinor = amountMinor,
-    currency = "TL",
+    currency = currency,
     merchant = merchant,
     category = category.name,
     kind = kind.name,

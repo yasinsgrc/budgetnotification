@@ -73,6 +73,7 @@ import com.bildirimbutce.app.ui.components.QuietButton
 import com.bildirimbutce.app.ui.components.budgetLevel
 import com.bildirimbutce.app.ui.components.softCard
 import com.bildirimbutce.app.ui.motion.pressClick
+import com.bildirimbutce.app.ui.isHomeCurrency
 import com.bildirimbutce.app.ui.signedMinor
 import com.bildirimbutce.app.ui.theme.AppRadius
 import com.bildirimbutce.app.ui.theme.AppSpace
@@ -82,6 +83,7 @@ import com.bildirimbutce.app.ui.theme.lira
 import com.bildirimbutce.app.ui.theme.liraText
 import com.bildirimbutce.app.ui.theme.withLiraFallback
 import com.bildirimbutce.app.util.NotificationAccess
+import com.bildirimbutce.parser.Money
 import com.bildirimbutce.parser.TrTime
 import kotlinx.coroutines.delay
 import java.util.Calendar
@@ -227,6 +229,15 @@ private fun HeroCard(state: HomeUiState, month: MonthCursor) {
         HeroAmount(state.totalMinor, AppText.displayAmount.copy(fontSize = AppText.displayAmount.fontSize * 0.88f), colors.onHero)
         Spacer(Modifier.height(AppSpace.s2))
         state.change?.let { ChangeBadge(it) }
+        if (state.foreignTotals.isNotEmpty()) {
+            Spacer(Modifier.height(AppSpace.s2))
+            Text(
+                "Ayrıca " + state.foreignTotals.joinToString(" + ") { (currency, minor) -> "${Money.format(minor)} $currency" } +
+                    " · toplama dahil değil",
+                style = AppText.bodySmall,
+                color = colors.onHeroMuted
+            )
+        }
         Spacer(Modifier.height(AppSpace.s5))
         Row(horizontalArrangement = Arrangement.spacedBy(AppSpace.s3)) {
             HeroStat("Bugün", lira(todayMinor), Modifier.weight(1f))
@@ -506,5 +517,5 @@ internal fun List<ExpenseEntity>.todayTotalMinor(now: Long): Long {
     fun dayKey(millis: Long) = TrTime.calendar().apply { timeInMillis = millis }
         .let { it.get(Calendar.YEAR) * 1000 + it.get(Calendar.DAY_OF_YEAR) }
     val today = dayKey(now)
-    return filter { dayKey(it.occurredAt) == today }.sumOf { it.signedMinor() }
+    return filter { it.isHomeCurrency && dayKey(it.occurredAt) == today }.sumOf { it.signedMinor() }
 }

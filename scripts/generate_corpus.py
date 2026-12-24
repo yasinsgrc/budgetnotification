@@ -222,6 +222,33 @@ for i, tpl in enumerate(NONE_TEMPLATES):
     m_raw, _ = MERCHANTS[i % len(MERCHANTS)]
     emit(fill(tpl, m_raw), "NONE", None, "-")
 
+# --- Limit / bakiye cumlesi tasiyan gercek harcamalar ---
+# Bankalar bu cumleyi harcama bildirimine ekliyor; eskiden harcama sessizce
+# atlaniyordu. Sona eklendi ki onceki satirlarin rastgele degerleri kaymasin.
+INFO_EXPENSE_TEMPLATES = [
+    "Garanti BBVA: {c} kartiniz ile {m} isyerinde {a} {cur} tutarinda harcama yapilmistir. Kullanilabilir limitiniz 12.000,00 TL",
+    "Kartınızla {m} işyerinde {a} {cur} harcama yapılmıştır. Kullanılabilir bakiyeniz 3.450,75 TL'dir.",
+    "Kullanılabilir limitiniz: 8.500 TL. Kartınızla {m} mağazasında {a} {cur} tutarında ödeme yapılmıştır.",
+    "Sayın müşterimiz, {c} nolu kartınızla {m}'da {a} {cur} tutarında işlem gerçekleşti. Kalan limitiniz 950,00 TL.",
+]
+for i, tpl in enumerate(INFO_EXPENSE_TEMPLATES):
+    for j in range(3):
+        m_raw, m_expected = MERCHANTS[(i * 5 + j) % len(MERCHANTS)]
+        minor = AMOUNTS[(i * 3 + j) % len(AMOUNTS)]
+        emit(fill(tpl, m_raw, tr_amount(minor)), "EXPENSE", minor, m_expected)
+
+# Ayni cumleyi tasiyan ama harcama OLMAYAN metinler
+INFO_IGNORE_TEMPLATES = [
+    "Kredi kartınıza {a} {cur} ödeme yapılmıştır. Kullanılabilir limitiniz 10.000,00 TL.",
+    "Hesabınıza {a} {cur} ödeme yapılmıştır. Güncel bakiyeniz 5.000,00 TL.",
+    "Limitiniz yetersiz olduğu için {a} {cur} tutarındaki harcama gerçekleştirilemedi.",
+    "{m} işyerinde {a} {cur} tutarındaki işleminiz bakiyeniz yetmediği için gerçekleşmedi.",
+    "Limitinizi yükseltmek için bu ay {a} {cur} harcama yapmanız yeterli.",
+]
+for i, tpl in enumerate(INFO_IGNORE_TEMPLATES):
+    m_raw, _ = MERCHANTS[i]
+    emit(fill(tpl, m_raw, tr_amount(AMOUNTS[i + 5])), "IGNORE", None, "-")
+
 out = sys.stdout
 out.write("# OTOMATIK URETILDI - scripts/generate_corpus.py\n")
 out.write("# Bu metinler gercege benzetilmis SABLONLARDIR, gercek bildirim degildir.\n")

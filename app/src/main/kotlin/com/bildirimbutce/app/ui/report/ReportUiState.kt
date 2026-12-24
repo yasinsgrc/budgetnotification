@@ -3,6 +3,7 @@ package com.bildirimbutce.app.ui.report
 import com.bildirimbutce.app.data.db.ExpenseEntity
 import com.bildirimbutce.parser.TrTime
 import com.bildirimbutce.app.ui.MonthCursor
+import com.bildirimbutce.app.ui.isHomeCurrency
 import com.bildirimbutce.app.ui.signedMinor
 import com.bildirimbutce.parser.Category
 import com.bildirimbutce.parser.TxKind
@@ -98,7 +99,7 @@ data class ReportUiState(
  * ayrimi test etmenin yolu yok.
  */
 internal fun List<ExpenseEntity>.toReportState(cursor: MonthCursor, now: Long): ReportUiState {
-    val byMonth = groupBy { MonthCursor.of(it.occurredAt) }
+    val byMonth = filter { it.isHomeCurrency }.groupBy { MonthCursor.of(it.occurredAt) }
     val months = (REPORT_MONTH_COUNT - 1 downTo 0).map { back ->
         val month = cursor.minus(back)
         MonthBar(
