@@ -17,12 +17,16 @@ object MerchantCleaner {
 
     private val PREFIXES = listOf(
         // Banka adi ya da gonderen "kartinizla"dan once gelebilir; isyeri hep sonrasindadir.
-        Regex("""(?iu)^.*(?:^|\s)kart[ıi]n[ıi]z(?:la|dan|\s+ile)\s+"""),
+        Regex("""(?iu)^.*(?:^|[\s\-])kart[ıi]n[ıi]z(?:la|dan|\s+ile)\s+"""),
         Regex("""(?iu)^(?:sayın|sayin|sn\.?|değerli)\s+(?:müşterimiz|musterimiz)?,?\s*"""),
         Regex("""(?iu)^\d{4}\s+"""),
         Regex("""(?iu)^(?:nolu|no'?lu)\s+"""),
         Regex("""(?iu)^(?:kredi|banka|world|bonus|maximum|axess|paraf|advantage|troy|ticari|sanal)\s+"""),
         Regex("""(?iu)^(?:kartınız(?:la|dan|ın)?|kartiniz(?:la|dan)?|kartınıza)\s+"""),
+        // "13:51:17'de iyzico/..." -> saatin son parcasi isyerine yapisir
+        Regex("""(?iu)^\d{1,2}['’]?\s*(?:de|da|te|ta)\s+"""),
+        // Odeme araci isyeri degildir: "iyzico/Zara" -> "Zara"
+        Regex("""(?iu)^(?:iyzico|moka\s+u(?:nited)?|paytr|sipay|paycell|craftgate)\s*[/*\-]\s*(?=\p{L})"""),
         Regex("""(?iu)^(?:ile|üzerinden|tarihinde|adlı|olan|nolu)\s+""")
     )
 
@@ -31,7 +35,7 @@ object MerchantCleaner {
         "yapilmistir", "yapılmıştır", "yapildi", "yapıldı", "gerceklesti", "gerçekleşti",
         "gerceklestirilmistir", "gerçekleştirilmiştir", "olusmustur", "oluşmuştur",
         "tutarinda", "tutarında", "harcama", "islem", "işlem", "odeme", "ödeme",
-        "kartiniz", "kartınız", "bilgilerinize", "musterimiz", "müşterimiz", "tarafindan", "tarafından"
+        "kartiniz", "kartınız", "hesabiniz", "hesabınız", "bilgilerinize", "musterimiz", "müşterimiz", "tarafindan", "tarafından"
     )
 
     fun clean(raw: String?, brandTokens: Set<String> = emptySet()): String? {

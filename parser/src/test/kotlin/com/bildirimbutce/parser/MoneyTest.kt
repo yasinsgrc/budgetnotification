@@ -14,6 +14,15 @@ class MoneyTest {
         assertEquals(4500L, Money.toMinor("45"))
         assertEquals(999L, Money.toMinor("9,99"))
         assertEquals(123456789L, Money.toMinor("1.234.567,89"))
+        assertEquals(4990L, Money.toMinor("49,9"))
+    }
+
+    /** VakifBank, Garanti ve QNB SMS'lerinde goruldu; eskiden 100 kat buyuk kaydediliyordu. */
+    @Test
+    fun `nokta ondalikli tutarlar dogru okunuyor`() {
+        assertEquals(1609L, Money.toMinor("16.09"))
+        assertEquals(2699900L, Money.toMinor("26999.00"))
+        assertEquals(7514000L, Money.toMinor("75,140.00"))
     }
 
     @Test

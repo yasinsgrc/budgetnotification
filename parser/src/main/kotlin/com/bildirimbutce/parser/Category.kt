@@ -17,6 +17,7 @@ enum class Category(val label: String, val emoji: String, val colorArgb: Long) {
     ALISVERIS("Alışveriş", "\uD83D\uDECD", 0xFFF09A1A),
     SAGLIK("Sağlık", "\uD83D\uDC8A", 0xFFF0609A),
     EGLENCE("Eğlence", "\uD83C\uDFAC", 0xFF16A5B8),
+    TRANSFER("Transfer", "\uD83D\uDCB8", 0xFF4F6BD8),
     DIGER("Diğer", "\u2753", 0xFF7C8494);
 
     companion object {

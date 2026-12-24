@@ -4,7 +4,9 @@ data class BankPattern(
     val id: String,
     val kind: String = "EXPENSE",
     val priority: Int = 50,
-    val regex: String
+    val regex: String,
+    /** Metinde ad yoksa gosterilecek sabit ad ("Nakit çekim"). */
+    val label: String? = null
 )
 
 data class PatternSet(
@@ -22,6 +24,13 @@ data class PatternSet(
      */
     val sourceLabels: Map<String, String> = emptyMap(),
     val brandTokens: Set<String> = emptySet(),
+    /**
+     * Sifre / onay kodu ifadeleri. [ignore]'dan ayri: [note] cikarilmadan ONCE,
+     * metnin tamaminda aranir - kod iceren mesaj hicbir kosulda kaydedilmemeli.
+     */
+    val secret: List<String> = emptyList(),
+    /** Gonderenin yazdigi serbest aciklama ("Aciklama: hediye"); kurallari yaniltmasin diye atilir. */
+    val note: List<String> = emptyList(),
     /** Bunlardan biri gecerse bildirim kesin olarak islem degildir (OTP, iptal, kampanya). */
     val ignore: List<String> = emptyList(),
     /**
@@ -47,6 +56,8 @@ data class PatternSet(
                 sources = root["sources"].stringList(),
                 sourceLabels = root["sourceLabels"].stringMap(),
                 brandTokens = root["brandTokens"].stringList().toSet(),
+                secret = root["secret"].stringList(),
+                note = root["note"].stringList(),
                 ignore = root["ignore"].stringList(),
                 infoIgnore = root["infoIgnore"].stringList(),
                 strip = root["strip"].stringList(),
@@ -57,7 +68,8 @@ data class PatternSet(
                         id = f["id"].string(),
                         kind = f["kind"].string("EXPENSE"),
                         priority = f["priority"].int(50),
-                        regex = f["regex"].string()
+                        regex = f["regex"].string(),
+                        label = f["label"].string().ifBlank { null }
                     )
                 }.filter { it.id.isNotBlank() && it.regex.isNotBlank() }
             )

@@ -1,11 +1,16 @@
 {
-  "version": 2,
-  "updatedAt": "2026-12-24",
+  "version": 3,
+  "updatedAt": "2026-12-25",
   "comment": "Bu dosya uygulamadan bagimsiz guncellenebilir. Uygulama acilista assets/patterns.json ile calisir, sonra remoteUrl'den daha yuksek 'version' varsa onu indirip cache'ler.",
   "macros": {
-    "amount": "(?<amount>\\d{1,3}(?:\\.\\d{3})+,\\d{2}|\\d+,\\d{2}|\\d{1,3}(?:\\.\\d{3})+|\\d+)",
-    "cur": "(?<currency>TL|TRY|TRL|USD|EUR|GBP|₺|\\$)",
-    "merchant": "(?<merchant>[\\p{L}0-9&*.'\\-/ ]{2,60}?)"
+    "amount": "(?<amount>(?<![\\d.,])(?:\\d{1,3}(?:\\.\\d{3})+,\\d{1,2}|\\d{1,3}(?:,\\d{3})+\\.\\d{1,2}|\\d+,\\d{1,2}|\\d+\\.\\d{1,2}|\\d{1,3}(?:\\.\\d{3})+|\\d+)(?!\\d|[.,]\\d))",
+    "cur": "(?<currency>TL|TRY|TRL|USD|EUR|GBP|AED|CHF|SAR|RUB|JPY|CAD|AUD|₺|\\$|€|£)",
+    "merchant": "(?<merchant>[\\p{L}0-9&*.'\\-/ ]{2,60}?)",
+    "when": "(?:\\s*,?\\s*\\d{2}[./]\\d{2}[./]\\d{4}(?:\\s+tarihinde)?(?:\\s*,?\\s*saat)?(?:\\s+\\d{2}[:.]\\d{2}(?:[:.]\\d{2})?(?:'?\\s*(?:de|da|te|ta))?)?)?",
+    "did": "(?:di|mis|du|mus)",
+    "ownDebit": "(?:hesab(?:iniz|in)dan|hesaptan)",
+    "name": "[\\p{L}][\\p{L}.*]*(?: [\\p{L}*][\\p{L}.*]*){0,5}?",
+    "notName": "(?!(?:tl|try|iban|tr|nolu|numarali|no|hesap|alici|alicisi|fast|eft|havale|ile|baska|farkli|diger|kayitli|para|tutar\\p{L}*|sayin|islem\\p{L}*|kart\\p{L}*|hesab\\p{L}*)(?![\\p{L}*]))"
   },
   "sources": [
     "com.google.android.apps.messaging",
@@ -24,7 +29,23 @@
     "com.magiclick.odeabank",
     "finansbank.enpara",
     "com.papara.mobile",
-    "tr.com.ininal.mobile"
+    "tr.com.ininal.mobile",
+    "com.kuveytturk.mobil",
+    "com.ziraatkatilim.mobilebanking",
+    "com.vakifkatilim.mobil",
+    "com.albarakaapp",
+    "com.tfkb",
+    "com.ingbanktr.ingmobil",
+    "com.teb",
+    "com.fibabanka.Fibabanka.mobile",
+    "com.fibabanka.mobile",
+    "tr.com.sekerbilisim.mbank",
+    "tr.com.hsbc.hsbcturkey",
+    "com.anadolubank.android",
+    "com.aktifbank.nkolay",
+    "com.pttfinans",
+    "com.mobillium.papara",
+    "com.ininal.wallet"
   ],
   "sourceLabels": {
     "com.google.android.apps.messaging": "Google Mesajlar",
@@ -43,16 +64,38 @@
     "com.magiclick.odeabank": "Odeabank",
     "finansbank.enpara": "Enpara",
     "com.papara.mobile": "Papara",
-    "tr.com.ininal.mobile": "ininal"
+    "tr.com.ininal.mobile": "ininal",
+    "com.kuveytturk.mobil": "Kuveyt Türk",
+    "com.ziraatkatilim.mobilebanking": "Ziraat Katılım",
+    "com.vakifkatilim.mobil": "Vakıf Katılım",
+    "com.albarakaapp": "Albaraka Türk",
+    "com.tfkb": "Türkiye Finans",
+    "com.ingbanktr.ingmobil": "ING",
+    "com.teb": "TEB",
+    "com.fibabanka.Fibabanka.mobile": "Fibabanka",
+    "com.fibabanka.mobile": "Fibabanka",
+    "tr.com.sekerbilisim.mbank": "Şekerbank",
+    "tr.com.hsbc.hsbcturkey": "HSBC",
+    "com.anadolubank.android": "Anadolubank",
+    "com.aktifbank.nkolay": "N Kolay",
+    "com.pttfinans": "PttBank",
+    "com.mobillium.papara": "Papara",
+    "com.ininal.wallet": "ininal"
   },
   "ignore": [
-    "(?iu)(tek kullanımlık|dogrulama kodu|doğrulama kodu|onay kodu|şifreniz|sifreniz|otp)",
     "(?iu)(iptal edilmiştir|iptal edilmistir|provizyon iptal|başarısız|basarisiz|reddedil)",
     "(?iu)(kampanya|fırsat|firsat|indirim kodu|hediye|puan kazand|chip para)",
     "(?iu)(borcunuz|son ödeme tarihi|ekstre|asgari tutar)",
-    "(?iu)(talimat|otomatik ödeme talimat|limit artır)",
+    "(?iu)(talimat(?!.*(?:odendi|odenmis|odemesi?\\s+(?:yapil|gercekles)))|limit artir)",
     "(?iu)(yetersiz|(?:yap[ıi]la|gerçekleştirile|gerceklestirile|tamamlana)m[ae]|(?:gerçekleşme|gerceklesme|onaylanma)[dm])",
-    "(?iu)(?:kart|hesab)[ıi]n[ıi]za\\s+(?!ait).{0,80}?(?:ödeme|odeme)"
+    "(?iu)(?:kart|hesab)[ıi]n[ıi]za\\s+(?!ait).{0,80}?(?:ödeme|odeme)",
+    "(?iu)((?:gonderile|cekile|alina|aktarila|odene|iletile|edile)me(?:di|mis|z)|alinama(?:di|mis)|islem denemesi|(?:gonderil|yapil|cekil|aktaril|odene?)(?:ecek|acak)|onayiniz[ia]? bekl)",
+    "(?iu)^(?!.*{ownDebit})(?!.*(?<!\\p{L})iade)(?!.*(?:harcama|alisveris)).*(?<!\\p{L})hesab(?:iniz|in)a(?!\\p{L}).*(?:gonder|yatir|yatti|yatmis|aktar|havale|eft|fast|transfer|gecti|gecmis|gel(?:di|mis))",
+    "(?iu)(?<!\\p{L})gelen (?:fast|eft|havale|transfer|para)(?!\\p{L})",
+    "(?iu)(?<!\\p{L})(?:size|sana|bana)\\s(?:\\S+\\s){0,6}?gonder",
+    "(?iu)((?<!\\p{L})virman|hesaplar(?:iniz|in)? aras|{ownDebit}.{0,80}(?<!\\p{L})hesabiniza(?!\\p{L}))",
+    "(?iu)(kredi kart[ıi]\\p{L}*\\s+(?:bor[cç]|odeme(?:si|niz))|kart bor[cç]|nakit avans)",
+    "(?iu)iptal\\s+(?:icin|etmek).{0,60}(?:tikla|https?:|www\\.|\\.com|\\.net|\\.org|bit\\.ly)"
   ],
   "infoIgnore": [
     "(?iu)(kullan[ıi]labilir bakiye|hesap bakiye|\\bbakiye(?:niz|si)\\b)",
@@ -62,10 +105,59 @@
     "(?iu)(?:(?:kart[ıi]n[ıi]z[ıi]n|hesab[ıi]n[ıi]z[ıi]n|kart|hesap|kalan|güncel|guncel|yeni|kullan[ıi]labilir|toplam|nakit)\\s+)*\\b(?:limit(?:iniz|i)?|bakiye(?:niz|si)?)\\s*[:=]?\\s*{amount}\\s*{cur}(?:['’]?\\p{L}+)?"
   ],
   "completed": [
-    "(?iu)(yap[ıi]l(?:d[ıi]|m[ıi][şs])|yapt[ıi]n[ıi]z|gerçekleş(?:ti|miş)|gercekles(?:ti|mis)|gerçekleştiril(?:di|miş)|gerceklestiril(?:di|mis)|onaylan(?:d[ıi]|m[ıi][şs]))",
+    "(?iu)(yap[ıi]l(?:d[ıi]|m[ıi][şs])|yapt[ıi]n[ıi]z|gerçekleş(?:ti|miş)|gercekles(?:ti|mis)|gerçekleştiril(?:di|miş)|gerceklestiril(?:di|mis)|onaylan(?:d[ıi]|m[ıi][şs])|gonderil(?:di|mis)|gonderdiniz|aktaril(?:di|mis)|cekil(?:di|mis)|odendi|odenmis|tahsil edil(?:di|mis)|harcama yaptiniz)",
     "(?iu)(?:harcama|işlem|islem|ödeme|odeme|alışveriş|alisveris)(?:\\s+(?:işlemi|islemi))?\\s*[.;,]"
   ],
   "patterns": [
+    {
+      "id": "transfer_refund",
+      "kind": "TRANSFER_REFUND",
+      "priority": 1,
+      "regex": "(?iu)^(?=.*(?<!\\p{L})(?:fast|eft|havale|transfer))(?=.*(?:gonderdigin|gonderilen|yaptigin|yapilan))(?=.*(?<!\\p{L})iade\\s+(?:edil{did}|alin{did}))(?=.*?{amount}\\s*{cur})"
+    },
+    {
+      "id": "transfer_out",
+      "kind": "TRANSFER",
+      "priority": 2,
+      "regex": "(?iu)^(?!.*(?:harcama|alisveris|(?<!\\p{L})iade|(?:ucret|komisyon)\\p{L}*\\s+(?:olarak\\s+)?(?:tahsil|alin|kesil|yansi)|cekil{did}))(?=.*(?<!\\p{L})(?:fast|eft|havale|kolas|(?:para )?transfer|para gonder|para aktar|gonderil|gonderdiniz|aktaril|aktardiniz))(?=.*(?:gonderil(?:di|mis|du|mus)|gonderdiniz|aktaril(?:di|mis|du|mus)|aktardiniz|yapil(?:di|mis|du|mus)|yaptiniz|gercekles(?:ti|mis)|gerceklestiril(?:di|mis|du|mus)|gerceklestirdi(?:k|niz)|tamamlan(?:di|mis|du|mus)|iletil(?:di|mis|du|mus)|onaylan(?:di|mis|du|mus)|transfer edil(?:di|mis|du|mus)|cikis oldu|cikmis))(?=.*(?:{ownDebit}|kart(?:iniz|in)dan|(?<!\\p{L})alici|isleminiz|gonderdiniz|yaptiniz))(?=.*?{amount}\\s*{cur})(?:(?=.*(?<!\\p{L})alici(?: ad\\p{L}*(?: soyad\\p{L}*)?| unvan\\p{L}*)?\\s*:\\s*(?<merchant>{name})(?=\\s*(?:alici|hesap|iban|banka|islem|tutar|tarih|ref|sorgu|saat|TR\\d|B\\d{3}(?!\\d)|\\d|[,;.(\\-]|$)))|(?=.*(?<!\\p{L})alicisi (?<merchant2>{name}) olan)|(?=.*(?:[,:;.]|{ownDebit}|kart(?:iniz|in)dan|tarihinde|\\d\\S*(?: (?:de|da|te|ta))?|TL|TRY|₺|tutar(?:inda|indaki)|(?<!\\p{L})ile|^)\\s*{notName}(?<merchant3>{name})(?:'n?[iu]n)? (?:alicisina|adli|isimli|adina|hesabina|kisisine))|(?=.*(?:[,:;.]|{ownDebit}|kart(?:iniz|in)dan|tarihinde|\\d\\S*(?: (?:de|da|te|ta))?|TL|TRY|₺|tutar(?:inda|indaki)|(?<!\\p{L})ile|^)\\s*{notName}(?<merchant4>{name})'(?:y|n)?[ae](?!\\p{L}))|)"
+    },
+    {
+      "id": "cash_withdrawal",
+      "kind": "EXPENSE",
+      "priority": 3,
+      "regex": "(?iu)^(?!.*(?:harcama|alisveris|(?<!\\p{L})iade|yatir))(?=.*(?<!\\p{L})(?:para\\s*cek|nakit|atm|bankamatik))(?=.*(?:{ownDebit}|kart(?:iniz|in)(?:dan|la| ile)|cektiniz))(?=.*(?:cekil{did}|cektiniz|cek(?:im|me)\\p{L}*\\s+(?:islemi?\\p{L}*\\s+)?(?:yapil|gercekles)))(?=.*?{amount}\\s*{cur})",
+      "label": "Nakit çekim"
+    },
+    {
+      "id": "label_refund",
+      "kind": "REFUND",
+      "priority": 4,
+      "regex": "(?iu)^(?=.*(?<!\\p{L})iade)(?=.*(?<!\\p{L})(?:uye )?(?:is ?yeri|firma|magaza)(?: ad\\p{L}*)?\\s*:\\s*(?<merchant>[\\p{L}0-9][\\p{L}0-9&*.'/\\- ]{1,60}?)(?=\\s*(?:tutar|tarih|islem|saat|kart|taksit|aciklama|provizyon|sehir|bakiye|limit|B\\d{3}(?!\\d)|[,;]|$)))(?=.*tutar\\p{L}*\\s*:\\s*{amount}\\s*{cur})"
+    },
+    {
+      "id": "label_card",
+      "kind": "EXPENSE",
+      "priority": 6,
+      "regex": "(?iu)^(?=.*(?:harcama|alisveris|odeme|islem))(?=.*(?<!\\p{L})(?:uye )?(?:is ?yeri|firma|magaza)(?: ad\\p{L}*)?\\s*:\\s*(?<merchant>[\\p{L}0-9][\\p{L}0-9&*.'/\\- ]{1,60}?)(?=\\s*(?:tutar|tarih|islem|saat|kart|taksit|aciklama|provizyon|sehir|bakiye|limit|B\\d{3}(?!\\d)|[,;]|$)))(?=.*tutar\\p{L}*\\s*:\\s*{amount}\\s*{cur})"
+    },
+    {
+      "id": "card_foreign_with_tl",
+      "kind": "EXPENSE",
+      "priority": 7,
+      "regex": "(?iu)kart\\p{L}*(?: ile)? yapilan [\\d.,]+\\s*\\p{L}{3}\\s*\\(\\s*{amount}\\s*{cur}\\s*\\)\\s*(?!tutar){merchant}\\s+islem"
+    },
+    {
+      "id": "card_amount_merchant",
+      "kind": "EXPENSE",
+      "priority": 8,
+      "regex": "(?iu)kart\\p{L}*(?: ile)? yapilan {amount}\\s*{cur}\\s+(?!tutar){merchant}\\s+islem"
+    },
+    {
+      "id": "account_payment",
+      "kind": "EXPENSE",
+      "priority": 9,
+      "regex": "(?iu)^(?!.*(?:harcama|alisveris|(?<!\\p{L})iade))(?=.*{ownDebit})(?=.*(?:odendi|odenmis|odeme\\p{L}*\\s+(?:islemi?\\p{L}*\\s+)?(?:yapil|gercekles|alin(?:di|mis))|tahsil edil{did}|cekil{did}|kesil{did}|islem\\p{L}* (?:yapil|gercekles)))(?=.*?{amount}\\s*{cur})(?:(?=.*(?:[,:;.]|{ownDebit}|kart(?:iniz|in)dan|tarihinde|\\d\\S*(?: (?:de|da|te|ta))?|TL|TRY|₺|tutar(?:inda|indaki)|(?<!\\p{L})ile|^)\\s*(?!(?:tl|try|hesab|kart|fast|eft|havale|tutar|otomatik|fatura|odeme|islem|para)\\p{L}*(?!\\p{L}))(?<merchant>[\\p{L}][\\p{L}0-9.&]*(?: [\\p{L}0-9.&]+){0,3}?)(?:'\\p{L}+)? (?:fatura\\p{L}*|odeme\\p{L}*|kurumuna|icin|ucret\\p{L}*))|)"
+    },
     {
       "id": "refund",
       "kind": "REFUND",
@@ -76,7 +168,7 @@
       "id": "merchant_then_amount",
       "kind": "EXPENSE",
       "priority": 10,
-      "regex": "(?iu){merchant}\\s*(?:adlı\\s+)?(?:üye\\s+)?(?:işyerinde|isyerinde|mağazasında|magazasinda|firmasında|bünyesinde|['’]?(?:de|da|te|ta|den|dan|ten|tan|nde|nda|ndan|nden))\\s*,?\\s*{amount}\\s*{cur}\\s*(?:tutarında|tutarinda)?\\s*(?:tutarlı)?(?:\\s+\\p{L}+){0,2}?\\s*(?:harcama|işlem|islem|ödeme|odeme|alışveriş)"
+      "regex": "(?iu){merchant}\\s*(?:adli\\s+)?(?:uye\\s+)?(?:is ?yerinden|is ?yerinde|is ?yerine|magazasindan|magazasinda|firmasindan|firmasinda|bunyesinde|'?(?:de|da|te|ta|den|dan|ten|tan|nde|nda|ndan|nden)){when}(?:\\s+yapilan)?\\s*,?\\s*{amount}\\s*{cur}\\s*(?:tutarinda)?\\s*(?:tutarli)?(?:\\s+\\p{L}+){0,2}?\\s*(?:harcama|islem|odeme|alisveris)"
     },
     {
       "id": "amount_then_merchant",
@@ -94,7 +186,7 @@
       "id": "fallback_amount_only",
       "kind": "EXPENSE",
       "priority": 90,
-      "regex": "(?iu){amount}\\s*{cur}\\s*(?:tutarında)?\\s*(?:harcama|ödeme yap|işlem gerçekle)"
+      "regex": "(?iu){amount}\\s*{cur}\\s*(?:tutarinda(?:ki)?)?\\s*(?:harcama|alisveris|e-?ticaret|odeme yap|cekim yap|islem(?:i|iniz)? (?:gercekle|yapil|onaylan))"
     }
   ],
   "brandTokens": [
@@ -114,5 +206,11 @@
     "TV",
     "AVM",
     "PTT"
+  ],
+  "secret": [
+    "(?iu)(tek kullanimlik|(?:dogrulama|onay|guvenlik|aktivasyon) kod|sifre|(?<!\\p{L})(?:otp|parola)(?!\\p{L}))"
+  ],
+  "note": [
+    "(?iu)(?<!\\p{L})aciklama(?:si)?\\s*:.*?(?=\\s(?:islem (?:zamani|tarihi|no)|tarih|tutar|alici|gonderen|referans|sorgu no|bakiye)\\s*:|\\sB\\d{3}(?!\\d)|$)"
   ]
 }

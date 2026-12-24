@@ -7,6 +7,7 @@ import com.bildirimbutce.app.data.db.MerchantRuleEntity
 import com.bildirimbutce.parser.Categorizer
 import com.bildirimbutce.parser.Category
 import com.bildirimbutce.parser.Ledger
+import com.bildirimbutce.parser.OwnerName
 import com.bildirimbutce.parser.ParsedTransaction
 import com.bildirimbutce.parser.TxFingerprint
 import com.bildirimbutce.parser.TxKind
@@ -54,15 +55,20 @@ class ExpenseRepository internal constructor(db: AppDatabase) {
      * sourceKey catismasi nedeniyle sessizce yok sayilir. Ayni harcama hem
      * SMS hem banka uygulamasindan gelirse de tek kayit kalir
      * ([Ledger.isDuplicate]); ilk kayitta isyeri okunamadiysa ikincisinden alinir.
+     *
+     * Alicisi [ownerName] olan transfer kaydedilmez: para kullanicinin kendi
+     * hesabina gecti, harcanmadi.
      * @return eklendiyse true
      */
     suspend fun record(
         tx: ParsedTransaction,
         sourceApp: String,
-        postedAt: Long
+        postedAt: Long,
+        ownerName: String = ""
     ): Boolean = recordLock.withLock {
+        if (tx.isTransfer && OwnerName.matches(ownerName, tx.recipientRaw)) return@withLock false
         // Is mantigi saf cekirdekte (:parser) - burada yalnizca Room'a cevriliyor.
-        val entry = Ledger.entryFor(tx, sourceApp, postedAt, resolveCategory(tx.merchant))
+        val entry = Ledger.entryFor(tx, sourceApp, postedAt, resolveCategory(tx.merchant, tx.isTransfer))
         val entity = ExpenseEntity(
             amountMinor = entry.amountMinor,
             currency = entry.currency,
@@ -196,12 +202,25 @@ class ExpenseRepository internal constructor(db: AppDatabase) {
         rules.deleteAll()
     }
 
-    private suspend fun resolveCategory(merchant: String?): Category {
+    /**
+     * Kullanici adini sonradan yazdiysa, o ana kadar harcama sayilmis kendi
+     * hesabina transferleri siler. Elle duzeltilen kayda dokunulmaz.
+     * @return silinen kayit sayisi
+     */
+    suspend fun removeOwnTransfers(ownerName: String): Int = recordLock.withLock {
+        val own = expenses.byPattern(TRANSFER_PATTERN)
+            .filter { !it.userEdited && OwnerName.matches(ownerName, it.merchant) }
+        own.forEach { expenses.delete(it) }
+        own.size
+    }
+
+    /** Ogrenilmis kural once gelir: her ay kira gonderilen kisi "Fatura" yapilabilir. */
+    private suspend fun resolveCategory(merchant: String?, isTransfer: Boolean = false): Category {
         val key = merchant?.merchantKey()
         if (key != null) {
             rules.find(key)?.let { return Category.from(it.category) }
         }
-        return Categorizer.guess(merchant)
+        return if (isTransfer) Category.TRANSFER else Categorizer.guess(merchant)
     }
 
     private fun String.merchantKey(): String = trim().lowercase(Locale.ROOT)
@@ -210,6 +229,9 @@ class ExpenseRepository internal constructor(db: AppDatabase) {
         Ledger.signedMinor(TxKind.valueOf(kind), amountMinor)
 
     private companion object {
+        /** patterns.json'daki giden transfer deseninin kimligi. */
+        const val TRANSFER_PATTERN = "transfer_out"
+
         /**
          * SMS ve banka bildirimi ayni anda, ayri coroutine'lerde gelebilir.
          * "Var mi bak, yoksa ekle" arasina digeri girmesin diye surec genelinde tek kilit.

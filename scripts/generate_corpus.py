@@ -249,6 +249,44 @@ for i, tpl in enumerate(INFO_IGNORE_TEMPLATES):
     m_raw, _ = MERCHANTS[i]
     emit(fill(tpl, m_raw, tr_amount(AMOUNTS[i + 5])), "IGNORE", None, "-")
 
+# --- Transferler, nakit cekim, nokta ondalikli tutar ---
+# Sona eklendi: onceki satirlarin rastgele degerleri kaymasin.
+PEOPLE = [("AYSE YILMAZ", "Ayse Yilmaz"), ("Mehmet Can Demir", "Mehmet Can Demir"), ("ali kaya", "Ali Kaya")]
+CHANNELS = ["FAST", "EFT", "havale"]
+TRANSFER_TEMPLATES = [
+    "Degerli musterimiz, 12345678 - 1 numarali hesabinizdan {ch} ile para gonderildi. Tutar: {a} TL Alici: {p} Alici Hesap No: TR00****02 Aciklama: Islem Zamani: {d} 13:37:36 B002",
+    "Alıcısı {p} olan {a} TL tutarındaki para transferi-{ch} işleminizi gerçekleştirdik.",
+    "{d} 13:18 tarihinde hesabınızdan {p} alıcısına {a} TRY {ch} işlemi gerçekleştirilmiştir.",
+    "{d} tarihinde saat 23:00'de 5001 nolu hesabinizdan {p} adli kisiye {ch} ile {a} TL gonderilmistir B001",
+    "Hesabınızdan {p}'a {a} TL {ch} yapılmıştır. Kullanılabilir bakiyeniz 3.450,75 TL.",
+    "Hesabınızdan {ch} ile {a} TL gönderildi. Alıcı: {p}",
+]
+for i, tpl in enumerate(TRANSFER_TEMPLATES):
+    for j, ch in enumerate(CHANNELS):
+        p_raw, p_expected = PEOPLE[(i + j) % len(PEOPLE)]
+        minor = AMOUNTS[(i * 3 + j) % len(AMOUNTS)]
+        text = tpl.replace("{ch}", ch).replace("{p}", p_raw).replace("{d}", DATES[j]).replace("{a}", tr_amount(minor))
+        emit(text, "EXPENSE", minor, p_expected)
+
+INCOMING_TEMPLATES = [
+    "{d} tarihinde saat 23:00'de 5001 nolu hesabiniza {p} tarafindan {ch} ile {a} TL gonderilmistir B001",
+    "Hesabınıza {p}'dan {a} TL {ch} geldi.",
+    "Hesabınızdan {p} alıcısına {a} TL {ch} işlemi gerçekleştirilememiştir.",
+]
+for i, tpl in enumerate(INCOMING_TEMPLATES):
+    for j, ch in enumerate(CHANNELS):
+        minor = AMOUNTS[(i * 2 + j) % len(AMOUNTS)]
+        text = tpl.replace("{ch}", ch).replace("{p}", PEOPLE[j][0]).replace("{d}", DATES[j]).replace("{a}", tr_amount(minor))
+        emit(text, "IGNORE", None, "-")
+
+for i, tpl in enumerate(EXPENSE_TEMPLATES):
+    m_raw, m_expected = MERCHANTS[(i * 7) % len(MERCHANTS)]
+    minor = AMOUNTS[(i * 5) % len(AMOUNTS)]
+    lira, kurus = divmod(minor, 100)
+    # VakifBank "75,140.00", Garanti/QNB "26999.00" yaziyor
+    a_str = f"{lira:,}.{kurus:02d}" if i % 2 == 0 else f"{lira}.{kurus:02d}"
+    emit(fill(tpl, m_raw, a_str, card="1234", date=DATES[0]), "EXPENSE", minor, m_expected)
+
 out = sys.stdout
 out.write("# OTOMATIK URETILDI - scripts/generate_corpus.py\n")
 out.write("# Bu metinler gercege benzetilmis SABLONLARDIR, gercek bildirim degildir.\n")

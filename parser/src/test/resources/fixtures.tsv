@@ -188,3 +188,54 @@ Hesabınıza 245,90 TL ödeme yapılmıştır. Güncel bakiyeniz 5.000,00 TL.	IG
 Limitiniz yetersiz olduğu için 349,99 TL tutarındaki harcama gerçekleştirilemedi.	IGNORE	-	-	SYNTHETIC
 BIM işyerinde 450,00 TL tutarındaki işleminiz bakiyeniz yetmediği için gerçekleşmedi.	IGNORE	-	-	SYNTHETIC
 Limitinizi yükseltmek için bu ay 675,50 TL harcama yapmanız yeterli.	IGNORE	-	-	SYNTHETIC
+Degerli musterimiz, 12345678 - 1 numarali hesabinizdan FAST ile para gonderildi. Tutar: 8,99 TL Alici: AYSE YILMAZ Alici Hesap No: TR00****02 Aciklama: Islem Zamani: 15.08.2026 13:37:36 B002	EXPENSE	899	Ayse Yilmaz	SYNTHETIC
+Degerli musterimiz, 12345678 - 1 numarali hesabinizdan EFT ile para gonderildi. Tutar: 12,50 TL Alici: Mehmet Can Demir Alici Hesap No: TR00****02 Aciklama: Islem Zamani: 03.07.2026 13:37:36 B002	EXPENSE	1250	Mehmet Can Demir	SYNTHETIC
+Degerli musterimiz, 12345678 - 1 numarali hesabinizdan havale ile para gonderildi. Tutar: 45,00 TL Alici: ali kaya Alici Hesap No: TR00****02 Aciklama: Islem Zamani: 21.08.2026 13:37:36 B002	EXPENSE	4500	Ali Kaya	SYNTHETIC
+Alıcısı Mehmet Can Demir olan 89,90 TL tutarındaki para transferi-FAST işleminizi gerçekleştirdik.	EXPENSE	8990	Mehmet Can Demir	SYNTHETIC
+Alıcısı ali kaya olan 129,45 TL tutarındaki para transferi-EFT işleminizi gerçekleştirdik.	EXPENSE	12945	Ali Kaya	SYNTHETIC
+Alıcısı AYSE YILMAZ olan 175,00 TL tutarındaki para transferi-havale işleminizi gerçekleştirdik.	EXPENSE	17500	Ayse Yilmaz	SYNTHETIC
+15.08.2026 13:18 tarihinde hesabınızdan ali kaya alıcısına 245,90 TRY FAST işlemi gerçekleştirilmiştir.	EXPENSE	24590	Ali Kaya	SYNTHETIC
+03.07.2026 13:18 tarihinde hesabınızdan AYSE YILMAZ alıcısına 349,99 TRY EFT işlemi gerçekleştirilmiştir.	EXPENSE	34999	Ayse Yilmaz	SYNTHETIC
+21.08.2026 13:18 tarihinde hesabınızdan Mehmet Can Demir alıcısına 450,00 TRY havale işlemi gerçekleştirilmiştir.	EXPENSE	45000	Mehmet Can Demir	SYNTHETIC
+15.08.2026 tarihinde saat 23:00'de 5001 nolu hesabinizdan AYSE YILMAZ adli kisiye FAST ile 675,50 TL gonderilmistir B001	EXPENSE	67550	Ayse Yilmaz	SYNTHETIC
+03.07.2026 tarihinde saat 23:00'de 5001 nolu hesabinizdan Mehmet Can Demir adli kisiye EFT ile 999,00 TL gonderilmistir B001	EXPENSE	99900	Mehmet Can Demir	SYNTHETIC
+21.08.2026 tarihinde saat 23:00'de 5001 nolu hesabinizdan ali kaya adli kisiye havale ile 1.249,00 TL gonderilmistir B001	EXPENSE	124900	Ali Kaya	SYNTHETIC
+Hesabınızdan Mehmet Can Demir'a 1.899,50 TL FAST yapılmıştır. Kullanılabilir bakiyeniz 3.450,75 TL.	EXPENSE	189950	Mehmet Can Demir	SYNTHETIC
+Hesabınızdan ali kaya'a 2.500,00 TL EFT yapılmıştır. Kullanılabilir bakiyeniz 3.450,75 TL.	EXPENSE	250000	Ali Kaya	SYNTHETIC
+Hesabınızdan AYSE YILMAZ'a 3.499,00 TL havale yapılmıştır. Kullanılabilir bakiyeniz 3.450,75 TL.	EXPENSE	349900	Ayse Yilmaz	SYNTHETIC
+Hesabınızdan FAST ile 12.500,00 TL gönderildi. Alıcı: ali kaya	EXPENSE	1250000	Ali Kaya	SYNTHETIC
+Hesabınızdan EFT ile 0,75 TL gönderildi. Alıcı: AYSE YILMAZ	EXPENSE	75	Ayse Yilmaz	SYNTHETIC
+Hesabınızdan havale ile 1,00 TL gönderildi. Alıcı: Mehmet Can Demir	EXPENSE	100	Mehmet Can Demir	SYNTHETIC
+15.08.2026 tarihinde saat 23:00'de 5001 nolu hesabiniza AYSE YILMAZ tarafindan FAST ile 8,99 TL gonderilmistir B001	IGNORE	-	-	SYNTHETIC
+03.07.2026 tarihinde saat 23:00'de 5001 nolu hesabiniza Mehmet Can Demir tarafindan EFT ile 12,50 TL gonderilmistir B001	IGNORE	-	-	SYNTHETIC
+21.08.2026 tarihinde saat 23:00'de 5001 nolu hesabiniza ali kaya tarafindan havale ile 45,00 TL gonderilmistir B001	IGNORE	-	-	SYNTHETIC
+Hesabınıza AYSE YILMAZ'dan 45,00 TL FAST geldi.	IGNORE	-	-	SYNTHETIC
+Hesabınıza Mehmet Can Demir'dan 89,90 TL EFT geldi.	IGNORE	-	-	SYNTHETIC
+Hesabınıza ali kaya'dan 129,45 TL havale geldi.	IGNORE	-	-	SYNTHETIC
+Hesabınızdan AYSE YILMAZ alıcısına 129,45 TL FAST işlemi gerçekleştirilememiştir.	IGNORE	-	-	SYNTHETIC
+Hesabınızdan Mehmet Can Demir alıcısına 175,00 TL EFT işlemi gerçekleştirilememiştir.	IGNORE	-	-	SYNTHETIC
+Hesabınızdan ali kaya alıcısına 245,90 TL havale işlemi gerçekleştirilememiştir.	IGNORE	-	-	SYNTHETIC
+Garanti BBVA: 1234 kartiniz ile MIGROS isyerinde 8.99 TL tutarinda harcama yapilmistir.	EXPENSE	899	Migros	SYNTHETIC
+İş Bankası: Kartınızla 15.08.2026 tarihinde STARBUCKS'ta 175.00 TL harcama yapıldı.	EXPENSE	17500	Starbucks	SYNTHETIC
+Sayın müşterimiz, 1234 nolu kartınızla TRENDYOL'da 999.00 TL tutarında işlem gerçekleşti.	EXPENSE	99900	Trendyol	SYNTHETIC
+Akbank: Kredi kartınızdan TURKCELL'de 12500.00 TL harcama yapılmıştır.	EXPENSE	1250000	Turkcell	SYNTHETIC
+Yapı Kredi: World kartınız ile MACFIT 12.50 TL	EXPENSE	1250	Macfit	SYNTHETIC
+Enpara: 245.90 TL tutarında harcamanız BIM bünyesinde gerçekleşti.	EXPENSE	24590	BIM	SYNTHETIC
+DenizBank: Kartınızla YEMEKSEPETI mağazasında 1,249.00 TL tutarında ödeme yapılmıştır.	EXPENSE	124900	Yemeksepeti	SYNTHETIC
+QNB: Kartınızla MEDIAMARKT'da 0.75 TL tutarında işlem gerçekleşti.	EXPENSE	75	Mediamarkt	SYNTHETIC
+Ziraat Bankası: 1234 nolu kartınız ile ENERJISA adlı üye işyerinde 45.00 TL tutarında harcama.	EXPENSE	4500	Enerjisa	SYNTHETIC
+Halkbank: N11 COM firmasında 349.99 TL tutarlı harcama işlemi gerçekleşmiştir.	EXPENSE	34999	N11 COM	SYNTHETIC
+VakıfBank: Kartınızla GETIR PERAKENDE işyerinde 1,899.50 TL alışveriş yapılmıştır.	EXPENSE	189950	Getir Perakende	SYNTHETIC
+TEB: 15.08.2026 tarihinde BITAKSI'de 1.00 TL tutarında kartlı işlem yapıldı.	EXPENSE	100	Bitaksi	SYNTHETIC
+Kartınızla BOYNER isyerinde 89.90 TL harcama yapılmıştır. Bilgilerinize.	EXPENSE	8990	Boyner	SYNTHETIC
+1234 kartınızla CINEMAXIMUM mağazasında 450.00 TL tutarında harcama gerçekleşti.	EXPENSE	45000	Cinemaximum	SYNTHETIC
+Papara: A101 YENI MAGAZACILIK'den 2,500.00 TL tutarında ödeme yapıldı.	EXPENSE	250000	A101 Yeni Magazacilik	SYNTHETIC
+Fibabanka: Kartınız ile BURGER KING üye işyerinde 9999.99 TL tutarında harcama işlemi.	EXPENSE	999999	Burger King	SYNTHETIC
+İNG: LC WAIKIKI adlı işyerinde 129.45 TL tutarında harcamanız onaylandı.	EXPENSE	12945	LC Waikiki	SYNTHETIC
+Şekerbank: 675.50 TL tutarında harcama SPOTIFY AB firmasında gerçekleşti.	EXPENSE	67550	Spotify AB	SYNTHETIC
+Odeabank: Kartınızla APPLE SERVICES'ta 3,499.00 TL ödeme yapılmıştır.	EXPENSE	349900	Apple Services	SYNTHETIC
+Anadolubank: SOK MARKETLER işyerinde 8.99 TL tutarında işlem gerçekleşmiştir.	EXPENSE	899	Sok Marketler	SYNTHETIC
+Degerli musterimiz, 12345678 - 1 numarali hesabinizdan FAST ile para gonderildi. Tutar: 3.000,00 TL Alici: Ali Veli Alici Hesap No: TR00*******************01 Aciklama: Islem Zamani: 20.12.2026 16:33:07 B002	EXPENSE	300000	Ali Veli	REAL
+Degerli musterimiz, 12345678 - 1 numarali hesabinizdan FAST ile para gonderildi. Tutar: 2.000,00 TL Alici: ayse veli Alici Hesap No: TR00*******************02 Aciklama: Islem Zamani: 21.12.2026 13:37:36 B002	EXPENSE	200000	Ayse Veli	REAL
+20.12.2026 tarihinde saat 16:33'de 5001 nolu hesabiniza ALI VELI tarafindan FAST ile 3.000,00 TL gonderilmistir B001	IGNORE	-	-	REAL
+Degerli Musterimiz, 34ABC000 plakali araciniz icin talep etmis oldugunuz 1100000000 nolu HGS urununuz 2700000000000 gonderi numarasi ile 21.12.2026 tarihinde PTT kargoya teslim edilmistir. Iyi gunler dileriz. B001	NONE	-	-	REAL

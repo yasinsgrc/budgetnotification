@@ -68,7 +68,7 @@ class NotificationService : NotificationListenerService() {
                 is ParseResult.Match -> {
                     // Yeni kayit acilmasa da var olan kaydin isyeri/kategorisi
                     // tamamlanmis olabilir; widget her durumda yenilenir.
-                    repository.record(result.transaction, pkg, postedAt)
+                    repository.record(result.transaction, pkg, postedAt, prefs.ownerName)
                     BudgetWidgets.refreshAll(applicationContext)
                 }
                 is ParseResult.Ignored -> Log.d(TAG, "Atlandi: ${result.reason}")

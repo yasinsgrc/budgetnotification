@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Icon
@@ -47,6 +48,7 @@ import com.bildirimbutce.app.ui.components.BackTopBar
 import com.bildirimbutce.app.ui.components.CardShape
 import com.bildirimbutce.app.ui.components.IconBubble
 import com.bildirimbutce.app.ui.components.Kicker
+import com.bildirimbutce.app.ui.components.NameSheet
 import com.bildirimbutce.app.ui.components.softCard
 import com.bildirimbutce.app.ui.motion.Motion
 import com.bildirimbutce.app.ui.motion.pressClick
@@ -87,6 +89,8 @@ fun SettingsScreen(
     val limits by homeViewModel.limits.collectAsStateWithLifecycle()
 
     val prefs = remember { Prefs(context) }
+    val ownerName by viewModel.ownerName.collectAsStateWithLifecycle()
+    var editingName by remember { mutableStateOf(false) }
     var editingLimit by remember { mutableStateOf(false) }
     var hideAmounts by remember { mutableStateOf(prefs.hideWidgetAmounts) }
     val scope = rememberCoroutineScope()
@@ -121,6 +125,15 @@ fun SettingsScreen(
                 sub = "Dinlenen banka uygulamaları",
                 value = "${sourceRows.count { it.enabled }} / ${sourceRows.size}",
                 onClick = onSources
+            )
+            SettingsRow(
+                icon = Icons.Rounded.Person,
+                tint = Color(0xFF4F6BD8),
+                label = "Adın soyadın",
+                sub = "Kendine transfer harcama sayılmaz",
+                value = ownerName.ifEmpty { "Ekle" },
+                valueColor = if (ownerName.isEmpty()) colors.warning else Color.Unspecified,
+                onClick = { editingName = true }
             )
         }
 
@@ -223,6 +236,17 @@ fun SettingsScreen(
             style = AppText.bodySmall,
             color = colors.onBackgroundMuted,
             modifier = Modifier.padding(horizontal = AppSpace.screen)
+        )
+    }
+
+    if (editingName) {
+        NameSheet(
+            title = "Adın soyadın",
+            description = "Bankada yazdığı gibi gir. Alıcısı sen olan transferler harcama sayılmaz, " +
+                "daha önce sayılanlar da listeden silinir. Adın telefonundan çıkmaz.",
+            current = ownerName,
+            onDismiss = { editingName = false },
+            onSave = { viewModel.setOwnerName(it); editingName = false }
         )
     }
 

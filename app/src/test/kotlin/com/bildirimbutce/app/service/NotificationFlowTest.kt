@@ -142,16 +142,73 @@ class NotificationFlowTest {
         assertEquals(1, rows().size)
     }
 
+    // --- Transfer ---
+
+    @Test
+    fun `baskasina transfer Transfer kategorisinde kaydediliyor`() = runBlocking {
+        assertTrue(handle(transfer("ayse yilmaz"), bucketStart, OWNER))
+
+        val row = rows().single()
+        assertEquals(200_000L, row.amountMinor)
+        assertEquals("Ayse Yilmaz", row.merchant)
+        assertEquals(Category.TRANSFER.name, row.category)
+        assertEquals(TxKind.EXPENSE.name, row.kind)
+    }
+
+    @Test
+    fun `kendi hesabina transfer ve gelen para kaydedilmiyor`() = runBlocking {
+        assertFalse(handle(transfer("Ali Sigirci"), bucketStart, OWNER))
+        assertFalse(handle(GELEN, bucketStart, OWNER))
+
+        assertTrue(rows().isEmpty())
+    }
+
+    @Test
+    fun `ad sonradan yazilinca yalnizca kendi transferleri siliniyor`() = runBlocking {
+        assertTrue(handle(transfer("Ali Sigirci"), bucketStart))
+        assertTrue(handle(transfer("ayse yilmaz"), bucketStart))
+        assertTrue(handle(HARCAMA, bucketStart))
+
+        assertEquals(1, repository.removeOwnTransfers(OWNER))
+        assertEquals(setOf("Ayse Yilmaz", "Migros"), rows().map { it.merchant }.toSet())
+        assertEquals("bos ad hicbir sey silmez", 0, repository.removeOwnTransfers(""))
+    }
+
+    @Test
+    fun `elle duzeltilen transfer ad yazilinca silinmiyor`() = runBlocking {
+        assertTrue(handle(transfer("Ali Sigirci"), bucketStart))
+        repository.correctCategory(rows().single(), Category.FATURA)
+
+        assertEquals(0, repository.removeOwnTransfers(OWNER))
+        assertEquals(1, rows().size)
+    }
+
+    @Test
+    fun `aliciya ogretilen kategori sonraki transferde kullaniliyor`() = runBlocking {
+        assertTrue(handle(transfer("ayse yilmaz"), bucketStart))
+        repository.correctCategory(rows().single(), Category.FATURA)
+        assertTrue(handle(transfer("ayse yilmaz"), bucketStart + 2 * Ledger.HOUR_MILLIS))
+
+        assertTrue(rows().all { it.category == Category.FATURA.name })
+    }
+
     /** Servisteki sirayi tekrarlar: ayristir, esleserse kaydet. */
-    private suspend fun handle(text: String, postedAt: Long): Boolean =
+    private suspend fun handle(text: String, postedAt: Long, owner: String = ""): Boolean =
         when (val result = parser().parse(text)) {
-            is ParseResult.Match -> repository.record(result.transaction, GARANTI, postedAt)
+            is ParseResult.Match -> repository.record(result.transaction, GARANTI, postedAt, owner)
             is ParseResult.Ignored, ParseResult.NoMatch -> false
         }
 
     private suspend fun rows() = db.expenseDao().getBetween(0L, Long.MAX_VALUE)
 
     private companion object {
+        const val OWNER = "Ali Şığırcı"
+        const val GELEN =
+            "24.12.2026 tarihinde saat 23:00'de 5001 nolu hesabiniza ALI SIGIRCI tarafindan FAST ile 3.000,00 TL gonderilmistir B001"
+
+        fun transfer(to: String) = "Degerli musterimiz, 12345678 - 1 numarali hesabinizdan FAST ile para gonderildi. " +
+            "Tutar: 2.000,00 TL Alici: $to Alici Hesap No: TR00****02 Aciklama: Islem Zamani: 21.12.2026 13:37:36 B002"
+
         const val GARANTI = "com.garanti.cepsubesi"
 
         // TestNotificationSeeder.SAMPLE_TEXTS ile ayni metinler - uctan uca

@@ -76,6 +76,18 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         stored.value = next
     }
 
+    private val _ownerName = MutableStateFlow(prefs.ownerName)
+    val ownerName: StateFlow<String> = _ownerName.asStateFlow()
+
+    /** Bos ad ayrimi kapatir. Kayitli kendi transferleri de toplamdan cikar. */
+    fun setOwnerName(name: String) {
+        prefs.ownerName = name
+        _ownerName.value = prefs.ownerName
+        viewModelScope.launch {
+            if (repository.removeOwnTransfers(prefs.ownerName) > 0) BudgetWidgets.refreshAll(getApplication())
+        }
+    }
+
     fun forgetRule(merchantKey: String) = viewModelScope.launch {
         repository.forgetRule(merchantKey)
     }

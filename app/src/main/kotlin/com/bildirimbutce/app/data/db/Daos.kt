@@ -30,6 +30,9 @@ interface ExpenseDao {
     @Query("SELECT * FROM expenses WHERE id = :id")
     suspend fun byId(id: Long): ExpenseEntity?
 
+    @Query("SELECT * FROM expenses WHERE patternId = :patternId")
+    suspend fun byPattern(patternId: String): List<ExpenseEntity>
+
     @Query("UPDATE expenses SET category = :category, userEdited = 1 WHERE merchant = :merchant AND userEdited = 0")
     suspend fun recategorizeMerchant(merchant: String, category: String)
 

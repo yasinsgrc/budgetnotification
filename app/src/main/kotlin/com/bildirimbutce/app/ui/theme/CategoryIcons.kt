@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.LocalMall
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Theaters
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.bildirimbutce.parser.Category
@@ -28,5 +29,6 @@ val Category.icon: ImageVector
         Category.ALISVERIS -> Icons.Rounded.LocalMall
         Category.SAGLIK -> Icons.Rounded.Favorite
         Category.EGLENCE -> Icons.Rounded.Theaters
+        Category.TRANSFER -> Icons.Rounded.SwapHoriz
         Category.DIGER -> Icons.Rounded.MoreHoriz
     }

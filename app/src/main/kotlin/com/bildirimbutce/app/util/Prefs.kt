@@ -53,6 +53,14 @@ class Prefs(context: Context) {
     fun setCategoryLimitMinor(categoryName: String, minor: Long) =
         sp.edit().putLong(KEY_CATEGORY_LIMIT + categoryName, minor.coerceAtLeast(0L)).apply()
 
+    /**
+     * Kullanicinin adi soyadi; kendi hesaplari arasindaki transferi harcamadan
+     * ayirmak icin. Bos = ayrim yapilmaz. Cihazdan cikmaz.
+     */
+    var ownerName: String
+        get() = sp.getString(KEY_OWNER_NAME, "").orEmpty()
+        set(v) = sp.edit().putString(KEY_OWNER_NAME, v.trim()).apply()
+
     /** Tema tercihi: "SYSTEM" | "LIGHT" | "DARK". Bilinmeyen deger sistem sayilir. */
     var themeMode: String
         get() = sp.getString(KEY_THEME, "SYSTEM") ?: "SYSTEM"
@@ -65,6 +73,7 @@ class Prefs(context: Context) {
         const val KEY_HIDE_WIDGET_AMOUNTS = "hide_widget_amounts"
         const val KEY_MONTHLY_LIMIT = "monthly_limit_minor"
         const val KEY_CATEGORY_LIMIT = "category_limit_minor_"
+        const val KEY_OWNER_NAME = "owner_name"
         const val KEY_THEME = "theme_mode"
     }
 }

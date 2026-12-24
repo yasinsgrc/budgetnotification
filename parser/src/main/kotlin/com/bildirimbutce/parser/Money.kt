@@ -11,6 +11,9 @@ object Money {
      *
      * Nokta binlik ayraci, virgul ondalik ayracidir. Sadece nokta iceren ve
      * 3'lu gruplanmis "12.500" gibi degerler binlik kabul edilir.
+     *
+     * Bazi bankalar tersini yaziyor: "75,140.00", "26999.00", "16.09". Noktadan
+     * sonra 1-2 hane varsa nokta ondaliktir; binlik sayilirsa tutar 100 kat sisiyordu.
      */
     fun toMinor(raw: String): Long? {
         var s = raw.trim().replace(" ", "").replace("\u00A0", "")
@@ -19,6 +22,8 @@ object Money {
             Regex("""^\d+,\d{1,2}$""").matches(s) -> s.replace(',', '.')
             Regex("""^\d{1,3}(\.\d{3})+$""").matches(s) -> s.replace(".", "")
             Regex("""^\d+$""").matches(s) -> s
+            Regex("""^\d+\.\d{1,2}$""").matches(s) -> s
+            Regex("""^\d{1,3}(,\d{3})+(\.\d{1,2})?$""").matches(s) -> s.replace(",", "")
             else -> s.replace(".", "").replace(',', '.')
         }
         val value = s.toBigDecimalOrNull() ?: return null
