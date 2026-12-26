@@ -73,7 +73,9 @@ private fun rememberEntries(): List<TrackingEntry> {
 @Composable
 fun TrackingStrip(onClick: () -> Unit) {
     val stopped = rememberStopped()
-    val last = rememberEntries().firstOrNull()
+    // Banka mesaji varsa o gosterilir; araya giren kisisel mesaj onu ortmesin.
+    val entries = rememberEntries()
+    val last = entries.firstOrNull { it.outcome != TrackingOutcome.UNKNOWN } ?: entries.firstOrNull()
     Row(
         Modifier
             .fillMaxWidth()

@@ -87,7 +87,14 @@ class NotificationService : NotificationListenerService() {
         if (pending.isNotEmpty()) scope.launch { pending.forEach { handle(it) } }
     }
 
-    private data class Incoming(val pkg: String, val title: String?, val body: String, val at: Long)
+    private data class Incoming(
+        val pkg: String,
+        val title: String?,
+        val body: String,
+        val at: Long,
+        /** Mesaj uygulamasinin "3 yeni mesaj" basligi; kendi basina mesaj degildir. */
+        val isGroupSummary: Boolean
+    )
 
     /** Bilinen kaynak degilse null: baska uygulamanin metni hic okunmaz. */
     private fun read(sbn: StatusBarNotification): Incoming? {
@@ -101,7 +108,8 @@ class NotificationService : NotificationListenerService() {
             bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
         )
         if (body.isBlank() && title.isNullOrBlank()) return null
-        return Incoming(pkg, title, body, sbn.postTime)
+        val summary = sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
+        return Incoming(pkg, title, body, sbn.postTime, summary)
     }
 
     private suspend fun handle(message: Incoming) {
@@ -115,6 +123,7 @@ class NotificationService : NotificationListenerService() {
                 .process(message.pkg, message.title, message.body, message.at, prefs.ownerName, hiddenText)
         }
         TrackingLog.markSeen(context, message.at)
+        if (message.isGroupSummary && outcome == TrackingOutcome.UNKNOWN) return
         // Gonderen adi yalnizca banka mesajinda yazilir; kisisel sohbetin kimle
         // oldugu gunluge girmesin.
         val isBank = outcome != TrackingOutcome.UNKNOWN && outcome != TrackingOutcome.NOT_EXPENSE &&
