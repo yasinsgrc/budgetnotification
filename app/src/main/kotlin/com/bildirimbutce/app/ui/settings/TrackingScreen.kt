@@ -73,9 +73,7 @@ private fun rememberEntries(): List<TrackingEntry> {
 @Composable
 fun TrackingStrip(onClick: () -> Unit) {
     val stopped = rememberStopped()
-    // Banka mesaji varsa o gosterilir; araya giren kisisel mesaj onu ortmesin.
-    val entries = rememberEntries()
-    val last = entries.firstOrNull { it.outcome != TrackingOutcome.UNKNOWN } ?: entries.firstOrNull()
+    val last = rememberEntries().firstOrNull()
     Row(
         Modifier
             .fillMaxWidth()
@@ -95,7 +93,7 @@ fun TrackingStrip(onClick: () -> Unit) {
             Text(
                 when {
                     stopped -> "Dokun, yeniden bağla"
-                    last == null -> "Henüz bildirim okunmadı"
+                    last == null -> "Henüz banka bildirimi gelmedi"
                     else -> "${last.source} ${timeLabel(last.at)} · ${last.outcome.label}"
                 },
                 style = AppText.bodySmall,
@@ -145,7 +143,7 @@ fun TrackingScreen(onBack: () -> Unit) {
                 }
                 Spacer(Modifier.height(AppSpace.s3))
                 Text(
-                    "Mesaj geldiği halde aşağıda görünmüyorsa telefon bildirimi hiç göstermemiştir: " +
+                    "Banka mesajı geldiği halde aşağıda görünmüyorsa telefon bildirimi hiç göstermemiştir: " +
                         "mesaj uygulamasının bildirimleri kapalı, sohbet sessizde ya da o an ekranda açık olabilir. " +
                         "Mesaj metinleri burada saklanmaz.",
                     style = AppText.bodySmall,
@@ -157,7 +155,7 @@ fun TrackingScreen(onBack: () -> Unit) {
         if (entries.isEmpty()) {
             item {
                 Text(
-                    "Henüz bildirim okunmadı.",
+                    "Henüz banka bildirimi okunmadı.",
                     style = AppText.body,
                     color = AppTheme.colors.onBackgroundMuted,
                     modifier = Modifier.padding(horizontal = AppSpace.s6)
@@ -181,7 +179,7 @@ private fun EntryRow(entry: TrackingEntry) {
         Dot(
             when (entry.outcome) {
                 TrackingOutcome.RECORDED -> colors.refund
-                TrackingOutcome.HIDDEN, TrackingOutcome.SOURCE_OFF -> colors.warning
+                TrackingOutcome.HIDDEN, TrackingOutcome.SOURCE_OFF, TrackingOutcome.UNKNOWN -> colors.warning
                 else -> colors.onBackgroundMuted
             }
         )

@@ -13,7 +13,7 @@ enum class TrackingOutcome(val label: String) {
     INCOMING("Gelen para, harcama sayılmadı"),
     SECRET("Şifre mesajı, okunmadı"),
     NOT_EXPENSE("Harcama değil"),
-    UNKNOWN("Harcama bulunamadı"),
+    UNKNOWN("Tanınmadı, kaydedilmedi"),
     SOURCE_OFF("Kaynak kapalı, okunmadı"),
     HIDDEN("Android içeriği gizledi")
 }

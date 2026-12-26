@@ -157,7 +157,8 @@ class NotificationFlowTest {
         assertEquals(TrackingOutcome.INCOMING, sonuc(GELEN))
         assertEquals(TrackingOutcome.SECRET, sonuc("Tek kullanimlik sifreniz: 123456"))
         assertEquals(TrackingOutcome.NOT_EXPENSE, sonuc("Ekstre borcunuz 500,00 TL"))
-        assertEquals(TrackingOutcome.UNKNOWN, sonuc("Yarin gorusuruz"))
+        assertEquals(TrackingOutcome.UNKNOWN, sonuc("Kasada 500,00 TL kaldi"))
+        assertEquals("kisisel mesaj gunluge girmez", null, sonuc("Yarin gorusuruz"))
         assertEquals(TrackingOutcome.HIDDEN, sonuc("Gizlendi"))
         assertEquals(1, rows().size)
     }
