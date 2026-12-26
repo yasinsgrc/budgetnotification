@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-25",
   "comment": "Bu dosya uygulamadan bagimsiz guncellenebilir. Uygulama acilista assets/patterns.json ile calisir, sonra remoteUrl'den daha yuksek 'version' varsa onu indirip cache'ler.",
   "macros": {
@@ -82,6 +82,14 @@
     "com.mobillium.papara": "Papara",
     "com.ininal.wallet": "ininal"
   },
+  "incoming": [
+    "(?iu)^(?!.*{ownDebit})(?!.*(?<!\\p{L})iade)(?!.*(?:harcama|alisveris)).*(?<!\\p{L})hesab(?:iniz|in)a(?!\\p{L}).*(?:gonder|yatir|yatti|yatmis|aktar|havale|eft|fast|transfer|gecti|gecmis|gel(?:di|mis))",
+    "(?iu)(?<!\\p{L})gelen (?:fast|eft|havale|transfer|para)(?!\\p{L})",
+    "(?iu)(?<!\\p{L})(?:size|sana|bana)\\s(?:\\S+\\s){0,6}?gonder"
+  ],
+  "own": [
+    "(?iu)((?<!\\p{L})virman|hesaplar(?:iniz|in)? aras|{ownDebit}.{0,80}(?<!\\p{L})hesabiniza(?!\\p{L}))"
+  ],
   "ignore": [
     "(?iu)(iptal edilmiştir|iptal edilmistir|provizyon iptal|başarısız|basarisiz|reddedil)",
     "(?iu)(kampanya|fırsat|firsat|indirim kodu|hediye|puan kazand|chip para)",
@@ -90,10 +98,6 @@
     "(?iu)(yetersiz|(?:yap[ıi]la|gerçekleştirile|gerceklestirile|tamamlana)m[ae]|(?:gerçekleşme|gerceklesme|onaylanma)[dm])",
     "(?iu)(?:kart|hesab)[ıi]n[ıi]za\\s+(?!ait).{0,80}?(?:ödeme|odeme)",
     "(?iu)((?:gonderile|cekile|alina|aktarila|odene|iletile|edile)me(?:di|mis|z)|alinama(?:di|mis)|islem denemesi|(?:gonderil|yapil|cekil|aktaril|odene?)(?:ecek|acak)|onayiniz[ia]? bekl)",
-    "(?iu)^(?!.*{ownDebit})(?!.*(?<!\\p{L})iade)(?!.*(?:harcama|alisveris)).*(?<!\\p{L})hesab(?:iniz|in)a(?!\\p{L}).*(?:gonder|yatir|yatti|yatmis|aktar|havale|eft|fast|transfer|gecti|gecmis|gel(?:di|mis))",
-    "(?iu)(?<!\\p{L})gelen (?:fast|eft|havale|transfer|para)(?!\\p{L})",
-    "(?iu)(?<!\\p{L})(?:size|sana|bana)\\s(?:\\S+\\s){0,6}?gonder",
-    "(?iu)((?<!\\p{L})virman|hesaplar(?:iniz|in)? aras|{ownDebit}.{0,80}(?<!\\p{L})hesabiniza(?!\\p{L}))",
     "(?iu)(kredi kart[ıi]\\p{L}*\\s+(?:bor[cç]|odeme(?:si|niz))|kart bor[cç]|nakit avans)",
     "(?iu)iptal\\s+(?:icin|etmek).{0,60}(?:tikla|https?:|www\\.|\\.com|\\.net|\\.org|bit\\.ly)"
   ],

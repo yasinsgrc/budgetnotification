@@ -31,6 +31,10 @@ data class PatternSet(
     val secret: List<String> = emptyList(),
     /** Gonderenin yazdigi serbest aciklama ("Aciklama: hediye"); kurallari yaniltmasin diye atilir. */
     val note: List<String> = emptyList(),
+    /** Hesaba gelen para. [ignore] gibi elenir; ayri durur ki ekran nedenini soyleyebilsin. */
+    val incoming: List<String> = emptyList(),
+    /** Kisinin kendi hesaplari arasindaki aktarim; ayni nedenle ayri. */
+    val own: List<String> = emptyList(),
     /** Bunlardan biri gecerse bildirim kesin olarak islem degildir (OTP, iptal, kampanya). */
     val ignore: List<String> = emptyList(),
     /**
@@ -58,6 +62,8 @@ data class PatternSet(
                 brandTokens = root["brandTokens"].stringList().toSet(),
                 secret = root["secret"].stringList(),
                 note = root["note"].stringList(),
+                incoming = root["incoming"].stringList(),
+                own = root["own"].stringList(),
                 ignore = root["ignore"].stringList(),
                 infoIgnore = root["infoIgnore"].stringList(),
                 strip = root["strip"].stringList(),

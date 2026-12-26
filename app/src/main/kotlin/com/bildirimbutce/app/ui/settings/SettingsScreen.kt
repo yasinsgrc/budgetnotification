@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bildirimbutce.app.BuildConfig
 import com.bildirimbutce.app.debug.TestNotificationSeeder
+import com.bildirimbutce.app.service.NotificationService
 import com.bildirimbutce.app.ui.HomeViewModel
 import com.bildirimbutce.app.ui.components.AmountSheet
 import com.bildirimbutce.app.ui.components.BackTopBar
@@ -78,7 +80,8 @@ fun SettingsScreen(
     permissionGranted: Boolean,
     onSources: () -> Unit,
     onRules: () -> Unit,
-    onPrivacy: () -> Unit
+    onPrivacy: () -> Unit,
+    onTracking: () -> Unit
 ) {
     val context = LocalContext.current
     val colors = AppTheme.colors
@@ -89,6 +92,7 @@ fun SettingsScreen(
     val limits by homeViewModel.limits.collectAsStateWithLifecycle()
 
     val prefs = remember { Prefs(context) }
+    val connected by NotificationService.connected.collectAsStateWithLifecycle()
     val ownerName by viewModel.ownerName.collectAsStateWithLifecycle()
     var editingName by remember { mutableStateOf(false) }
     var editingLimit by remember { mutableStateOf(false) }
@@ -117,6 +121,15 @@ fun SettingsScreen(
                 value = if (permissionGranted) "Açık" else "Kapalı",
                 valueColor = if (permissionGranted) colors.refund else colors.warning,
                 onClick = { context.startActivity(NotificationAccess.settingsIntent()) }
+            )
+            SettingsRow(
+                icon = Icons.Rounded.Sync,
+                tint = Color(0xFF1FAF7F),
+                label = "Takip durumu",
+                sub = "Son okunan bildirimler",
+                value = if (permissionGranted && connected) "Çalışıyor" else "Durdu",
+                valueColor = if (permissionGranted && connected) colors.refund else colors.warning,
+                onClick = onTracking
             )
             SettingsRow(
                 icon = Icons.Rounded.AccountBalance,

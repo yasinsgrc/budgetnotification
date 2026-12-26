@@ -7,6 +7,7 @@ import com.bildirimbutce.app.data.ExpenseRepository
 import com.bildirimbutce.app.data.NotificationSource
 import com.bildirimbutce.app.data.PatternProvider
 import com.bildirimbutce.app.data.SourceSelection
+import com.bildirimbutce.app.data.TrackingLog
 import com.bildirimbutce.app.data.db.MerchantRuleEntity
 import com.bildirimbutce.app.util.Prefs
 import com.bildirimbutce.app.widget.BudgetWidgets
@@ -94,6 +95,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun eraseAll() = viewModelScope.launch {
         repository.eraseAll()
+        TrackingLog.clear(getApplication())
         // Widget'lar kendi sorgusunu ayri yapiyor; yenilenmezse silinmis bir
         // ayin toplamini ana ekranda gostermeye devam ederlerdi.
         BudgetWidgets.refreshAll(getApplication())

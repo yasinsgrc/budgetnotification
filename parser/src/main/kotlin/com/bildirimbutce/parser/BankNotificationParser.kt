@@ -15,6 +15,8 @@ class BankNotificationParser(patternSet: PatternSet) {
     private val secretRegex: List<Regex> = compileAll(patternSet.secret, patternSet.macros)
     private val noteRegex: List<Regex> = compileAll(patternSet.note, patternSet.macros)
     private val ignoreRegex: List<Regex> = compileAll(patternSet.ignore, patternSet.macros)
+    private val incomingRegex: List<Regex> = compileAll(patternSet.incoming, patternSet.macros)
+    private val ownRegex: List<Regex> = compileAll(patternSet.own, patternSet.macros)
     private val infoRegex: List<Regex> = compileAll(patternSet.infoIgnore, patternSet.macros)
     private val stripRegex: List<Regex> = compileAll(patternSet.strip, patternSet.macros)
     private val completedRegex: List<Regex> = compileAll(patternSet.completed, patternSet.macros)
@@ -62,6 +64,12 @@ class BankNotificationParser(patternSet: PatternSet) {
         val folded = foldTr(normalized)
         ignoreRegex.forEachIndexed { i, r ->
             if (r.containsMatchIn(folded)) return ParseResult.Ignored("ignore[$i]")
+        }
+        incomingRegex.forEachIndexed { i, r ->
+            if (r.containsMatchIn(folded)) return ParseResult.Ignored("incoming[$i]")
+        }
+        ownRegex.forEachIndexed { i, r ->
+            if (r.containsMatchIn(folded)) return ParseResult.Ignored("own[$i]")
         }
 
         // Limit/bakiye cumlesi harcamayi golgelemesin, tutari da harcama sanilmasin.

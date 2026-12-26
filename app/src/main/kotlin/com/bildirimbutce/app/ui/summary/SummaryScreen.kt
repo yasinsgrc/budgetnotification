@@ -74,6 +74,7 @@ import com.bildirimbutce.app.ui.components.budgetLevel
 import com.bildirimbutce.app.ui.components.softCard
 import com.bildirimbutce.app.ui.motion.pressClick
 import com.bildirimbutce.app.ui.isHomeCurrency
+import com.bildirimbutce.app.ui.settings.TrackingStrip
 import com.bildirimbutce.app.ui.signedMinor
 import com.bildirimbutce.app.ui.theme.AppRadius
 import com.bildirimbutce.app.ui.theme.AppSpace
@@ -103,6 +104,7 @@ fun SummaryScreen(
     permissionGranted: Boolean,
     onAddExpense: () -> Unit,
     onAllTransactions: () -> Unit,
+    onTracking: () -> Unit,
     onEdit: (ExpenseEntity) -> Unit
 ) {
     val state by viewModel.current.collectAsStateWithLifecycle()
@@ -140,6 +142,8 @@ fun SummaryScreen(
                 HeroCard(state, month)
                 if (!permissionGranted) {
                     PermissionCard(onGrant = { context.startActivity(NotificationAccess.settingsIntent()) })
+                } else {
+                    TrackingStrip(onClick = onTracking)
                 }
                 BudgetCard(state, month, limits, onSetBudget = { editingBudget = true })
                 RecentActivity(

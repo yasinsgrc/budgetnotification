@@ -37,8 +37,8 @@ android {
         applicationId = "com.bildirimbutce.app"
         minSdk = 26          // NotificationListenerService + isimli regex gruplari icin gerekli
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

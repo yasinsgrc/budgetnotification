@@ -26,6 +26,7 @@ import com.bildirimbutce.app.ui.settings.PrivacyScreen
 import com.bildirimbutce.app.ui.settings.RulesScreen
 import com.bildirimbutce.app.ui.settings.SettingsViewModel
 import com.bildirimbutce.app.ui.settings.SourcesScreen
+import com.bildirimbutce.app.ui.settings.TrackingScreen
 import com.bildirimbutce.app.util.Prefs
 
 /**
@@ -46,6 +47,7 @@ object Route {
     const val SETTINGS_SOURCES = "settings/sources"
     const val SETTINGS_RULES = "settings/rules"
     const val SETTINGS_PRIVACY = "settings/privacy"
+    const val TRACKING = "tracking"
 }
 
 /** Asagidan yukselen, gecici gorev ekranlari. */
@@ -126,7 +128,8 @@ fun AppNavHost(
                 onAllTransactions = { navController.navigate(Route.TRANSACTIONS) },
                 onSources = { navController.navigate(Route.SETTINGS_SOURCES) },
                 onRules = { navController.navigate(Route.SETTINGS_RULES) },
-                onPrivacy = { navController.navigate(Route.SETTINGS_PRIVACY) }
+                onPrivacy = { navController.navigate(Route.SETTINGS_PRIVACY) },
+                onTracking = { navController.navigate(Route.TRACKING) }
             )
         }
         composable(Route.TRANSACTIONS) {
@@ -143,6 +146,9 @@ fun AppNavHost(
         }
         composable(Route.SETTINGS_RULES) {
             RulesScreen(viewModel = settingsViewModel, onBack = { navController.popBackStack() })
+        }
+        composable(Route.TRACKING) {
+            TrackingScreen(onBack = { navController.popBackStack() })
         }
         composable(Route.SETTINGS_PRIVACY) {
             PrivacyScreen(viewModel = settingsViewModel, onBack = { navController.popBackStack() })

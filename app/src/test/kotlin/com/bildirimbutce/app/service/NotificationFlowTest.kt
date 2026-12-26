@@ -2,6 +2,9 @@ package com.bildirimbutce.app.service
 
 import com.bildirimbutce.app.data.ExpenseRepository
 import com.bildirimbutce.app.data.PatternProvider
+import com.bildirimbutce.app.data.TrackingEntry
+import com.bildirimbutce.app.data.TrackingLog
+import com.bildirimbutce.app.data.TrackingOutcome
 import com.bildirimbutce.app.data.db.AppDatabase
 import com.bildirimbutce.app.hourBucketStart
 import com.bildirimbutce.app.inMemoryDb
@@ -140,6 +143,33 @@ class NotificationFlowTest {
         assertFalse(repository.record((app as ParseResult.Match).transaction, GARANTI, bucketStart + 20_000))
 
         assertEquals(1, rows().size)
+    }
+
+    @Test
+    fun `her bildirimin sonucu kullaniciya soylenebiliyor`() = runBlocking {
+        val processor = NotificationProcessor(parser(), repository)
+        suspend fun sonuc(text: String, at: Long = bucketStart) =
+            processor.process(GARANTI, "BANKA", text, at, OWNER, hiddenText = "Gizlendi")
+
+        assertEquals(TrackingOutcome.RECORDED, sonuc(HARCAMA))
+        assertEquals(TrackingOutcome.DUPLICATE, sonuc(HARCAMA, bucketStart + 1_000))
+        assertEquals(TrackingOutcome.OWN_TRANSFER, sonuc(transfer("Ali Sigirci")))
+        assertEquals(TrackingOutcome.INCOMING, sonuc(GELEN))
+        assertEquals(TrackingOutcome.SECRET, sonuc("Tek kullanimlik sifreniz: 123456"))
+        assertEquals(TrackingOutcome.NOT_EXPENSE, sonuc("Ekstre borcunuz 500,00 TL"))
+        assertEquals(TrackingOutcome.UNKNOWN, sonuc("Yarin gorusuruz"))
+        assertEquals(TrackingOutcome.HIDDEN, sonuc("Gizlendi"))
+        assertEquals(1, rows().size)
+    }
+
+    @Test
+    fun `takip gunlugu diske yazilip aynen okunuyor`() {
+        val list = listOf(
+            TrackingEntry(2, "KUVEYT TURK", TrackingOutcome.RECORDED),
+            TrackingEntry(1, "ZIRAAT", TrackingOutcome.INCOMING)
+        )
+        assertEquals(list, TrackingLog.decode(TrackingLog.encode(list)))
+        assertTrue(TrackingLog.decode("bozuk\n1\tYOK\tx\n").isEmpty())
     }
 
     // --- Transfer ---

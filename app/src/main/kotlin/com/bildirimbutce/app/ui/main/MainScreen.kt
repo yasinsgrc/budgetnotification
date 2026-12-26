@@ -77,6 +77,7 @@ fun MainScreen(
     onSources: () -> Unit,
     onRules: () -> Unit,
     onPrivacy: () -> Unit,
+    onTracking: () -> Unit,
     insightsViewModel: InsightsViewModel = viewModel()
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -91,6 +92,7 @@ fun MainScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 permissionGranted = NotificationAccess.isGranted(context)
+                NotificationAccess.ensureConnected(context)
                 homeViewModel.refresh()
                 insightsViewModel.refresh()
             }
@@ -123,6 +125,7 @@ fun MainScreen(
                     permissionGranted = permissionGranted,
                     onAddExpense = onAddExpense,
                     onAllTransactions = onAllTransactions,
+                    onTracking = onTracking,
                     onEdit = { editing = it }
                 )
                 1 -> BudgetScreen(homeViewModel)
@@ -133,7 +136,8 @@ fun MainScreen(
                     permissionGranted = permissionGranted,
                     onSources = onSources,
                     onRules = onRules,
-                    onPrivacy = onPrivacy
+                    onPrivacy = onPrivacy,
+                    onTracking = onTracking
                 )
             }
         }

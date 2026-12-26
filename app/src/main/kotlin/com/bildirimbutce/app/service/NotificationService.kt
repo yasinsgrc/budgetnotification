@@ -1,19 +1,26 @@
 package com.bildirimbutce.app.service
 
 import android.app.Notification
+import android.content.res.Resources
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import android.util.Log
+import androidx.core.app.NotificationCompat
 import com.bildirimbutce.app.data.ExpenseRepository
 import com.bildirimbutce.app.data.PatternProvider
 import com.bildirimbutce.app.data.SourceSelection
+import com.bildirimbutce.app.data.TrackingEntry
+import com.bildirimbutce.app.data.TrackingLog
+import com.bildirimbutce.app.data.TrackingOutcome
+import com.bildirimbutce.app.util.NotificationAccess
 import com.bildirimbutce.app.util.Prefs
 import com.bildirimbutce.app.widget.BudgetWidgets
-import com.bildirimbutce.parser.ParseResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -38,47 +45,102 @@ class NotificationService : NotificationListenerService() {
     }
 
     override fun onDestroy() {
+        _connected.value = false
         scope.cancel()
         super.onDestroy()
     }
 
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+        _connected.value = true
+        catchUp()
+    }
+
+    /** Sistem baglantiyi kesebiliyor (guncelleme, pil yonetimi); hemen geri istenir. */
+    override fun onListenerDisconnected() {
+        _connected.value = false
+        requestRebind(NotificationAccess.component(this))
+        super.onListenerDisconnected()
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        val notification = sbn ?: return
-        val pkg = notification.packageName ?: return
-        val postedAt = notification.postTime
+        val message = sbn?.let(::read) ?: return
+        scope.launch { handle(message) }
+    }
 
-        val parser = PatternProvider.parser(applicationContext)
-        if (!parser.isKnownSource(pkg)) return
+    /**
+     * Baglanti yokken gelip hala bildirim cubugunda duran mesajlari isler.
+     *
+     * Mesaj uygulamasi ayni gonderenin SMS'lerini tek bildirimde toplar; bu
+     * yuzden sohbetin icindeki her mesaja kendi saatiyle bakilir.
+     */
+    private fun catchUp() {
+        val since = TrackingLog.lastSeenAt(applicationContext)
+        val active = runCatching { activeNotifications?.toList() }.getOrNull().orEmpty()
+        val pending = active.flatMap { sbn ->
+            val latest = read(sbn) ?: return@flatMap emptyList()
+            val history = NotificationCompat.MessagingStyle
+                .extractMessagingStyleFromNotification(sbn.notification)?.messages.orEmpty()
+                .mapNotNull { m -> m.text?.toString()?.let { latest.copy(body = it.trim(), at = m.timestamp) } }
+            history.ifEmpty { listOf(latest) }
+        }.filter { it.at > since }.sortedBy { it.at }
+        if (pending.isNotEmpty()) scope.launch { pending.forEach { handle(it) } }
+    }
 
-        // Kullanicinin ayarlardan daralttigi liste (F2). Kural SourceSelection'da
-        // duruyor: ekran ile servis ayni cevabi vermek zorunda.
-        if (!SourceSelection.listensTo(prefs.enabledSources, pkg)) return
+    private data class Incoming(val pkg: String, val title: String?, val body: String, val at: Long)
 
-        val extras = notification.notification?.extras ?: return
+    /** Bilinen kaynak degilse null: baska uygulamanin metni hic okunmaz. */
+    private fun read(sbn: StatusBarNotification): Incoming? {
+        val pkg = sbn.packageName ?: return null
+        if (!PatternProvider.parser(applicationContext).isKnownSource(pkg)) return null
+        val extras = sbn.notification?.extras ?: return null
         // getString degil: bicimli (Spannable) baslikta null donerdi.
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
         val body = NotificationText.body(
             body = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
             bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
         )
-        if (body.isBlank() && title.isNullOrBlank()) return
+        if (body.isBlank() && title.isNullOrBlank()) return null
+        return Incoming(pkg, title, body, sbn.postTime)
+    }
 
-        scope.launch {
-            when (val result = if (body.isBlank()) parser.parse(title.orEmpty()) else parser.parse(title, body)) {
-                is ParseResult.Match -> {
-                    // Yeni kayit acilmasa da var olan kaydin isyeri/kategorisi
-                    // tamamlanmis olabilir; widget her durumda yenilenir.
-                    repository.record(result.transaction, pkg, postedAt, prefs.ownerName)
-                    BudgetWidgets.refreshAll(applicationContext)
-                }
-                is ParseResult.Ignored -> Log.d(TAG, "Atlandi: ${result.reason}")
-                ParseResult.NoMatch -> Log.d(TAG, "Eslesme yok ($pkg)")
-            }
+    private suspend fun handle(message: Incoming) {
+        val context = applicationContext
+        // Kullanicinin ayarlardan daralttigi liste (F2). Kural SourceSelection'da
+        // duruyor: ekran ile servis ayni cevabi vermek zorunda.
+        val outcome = if (!SourceSelection.listensTo(prefs.enabledSources, message.pkg)) {
+            TrackingOutcome.SOURCE_OFF
+        } else {
+            NotificationProcessor(PatternProvider.parser(context), repository)
+                .process(message.pkg, message.title, message.body, message.at, prefs.ownerName, hiddenText)
+        }
+        TrackingLog.markSeen(context, message.at)
+        // Gonderen adi yalnizca banka mesajinda yazilir; kisisel sohbetin kimle
+        // oldugu gunluge girmesin.
+        val isBank = outcome != TrackingOutcome.UNKNOWN && outcome != TrackingOutcome.NOT_EXPENSE &&
+            outcome != TrackingOutcome.SOURCE_OFF && outcome != TrackingOutcome.HIDDEN
+        val source = message.title?.takeIf { isBank && it.isNotBlank() }
+            ?: PatternProvider.sources(context).firstOrNull { it.packageName == message.pkg }?.label
+            ?: message.pkg
+        TrackingLog.add(context, TrackingEntry(message.at, source, outcome))
+        // Var olan kaydin isyeri/kategorisi de tamamlanmis olabilir.
+        if (outcome == TrackingOutcome.RECORDED || outcome == TrackingOutcome.DUPLICATE) {
+            BudgetWidgets.refreshAll(context)
         }
     }
 
-    private companion object {
-        const val TAG = "NotificationService"
+    /** Android 15+ sifre icerdigini dusundugu bildirimin metnini bununla degistirir. */
+    private val hiddenText: String? by lazy {
+        val res = Resources.getSystem()
+        val id = res.getIdentifier("redacted_notification_message", "string", "android")
+        if (id == 0) null else runCatching { res.getString(id) }.getOrNull()
+    }
+
+    companion object {
+        private val _connected = MutableStateFlow(false)
+
+        /** Sistem su an servise bildirim gonderiyor mu. Izin acikken de kopuk olabilir. */
+        val connected: StateFlow<Boolean> = _connected.asStateFlow()
     }
 }
 
